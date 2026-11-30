@@ -32,3 +32,20 @@ body { background-color:var(--clinical-slate); color:var(--clinical-ink); }
 .sg-share { display:inline-flex; align-items:center; min-height:48px; margin-inline-start:.5rem; padding:.35rem .7rem; color:var(--clinical-navy); background:#fff; border:1px solid #94a3b8; border-radius:8px; font:inherit; cursor:pointer; }
 .sg-share[hidden] { display:none; }
 .sg-share:focus-visible { outline:3px solid var(--clinical-teal); outline-offset:3px; }
+
+/* تحسينات العرض الضيق دون تغيير المحتوى أو إظهار العناصر المخفية. */
+@media (max-width:700px) {
+  .hero:has(> .container > .crumbs)::before { content:""; position:absolute; inset:0; background:rgba(10,42,94,.78); pointer-events:none; }
+}
+@media (max-width:600px) {
+  .clinical-chips { gap:.75rem; }
+  .clinical-chip { padding:.7rem 1rem; }
+  .clinical-card { padding:1.15rem; }
+  .clinical-dialog { box-sizing:border-box; width:calc(100% - 1.5rem); max-height:calc(100vh - 1.5rem); overscroll-behavior:contain; }
+  @supports (max-height:100dvh) { .clinical-dialog { max-height:calc(100dvh - 1.5rem); } }
+  .clinical-dialog .ss-input:focus-visible, .clinical-dialog .clinical-close:focus-visible { outline:3px solid var(--clinical-teal); outline-offset:3px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .clinical-trigger, .clinical-chip, .clinical-wa, .clinical-close { transition:none; }
+  .clinical-dialog { scroll-behavior:auto; }
+}
