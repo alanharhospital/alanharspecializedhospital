@@ -1,3 +1,28 @@
+# ENH:START preview-relative-paths
+/preview/clinics.html /clinics.html 301
+/preview/units.html /units.html 301
+/preview/ancillary.html /ancillary.html 301
+/preview/doctors.html /doctors.html 301
+/preview/pr.html /pr.html 301
+/preview/news.html /news.html 301
+/preview/offers.html /offers.html 301
+/preview/logo.jpg /logo.jpg 301
+/preview/frist.jpg /frist.jpg 301
+/preview/result.jpg /result.jpg 301
+/preview/women.jpg /women.jpg 301
+/preview/teeth.jpg /teeth.jpg 301
+/preview/car.jpg /car.jpg 301
+/preview/or.jpg /or.jpg 301
+/preview/lab.jpg /lab.jpg 301
+/preview/icu.jpg /icu.jpg 301
+/preview/ct.jpg /ct.jpg 301
+/preview/ph.jpg /ph.jpg 301
+/preview/shar4.png /shar4.png 301
+/preview/shar5.png /shar5.png 301
+/preview/shar6.png /shar6.png 301
+/preview/above.png /above.png 301
+# ENH:END preview-relative-paths
+
 # ENH:START services-simplification
 # Named segment must be nonempty; /services/* would redirect /services/ to itself.
 /services/diagnostics /services/ 301
