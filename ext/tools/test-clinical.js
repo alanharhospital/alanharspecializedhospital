@@ -48,11 +48,40 @@ const ROOT=path.resolve(__dirname,'../..'), puppeteer=require('puppeteer-core'),
         await page.click('.clinical-section details summary'); assert(await page.$eval('.clinical-section details',x=>x.open));
         assert(await page.evaluate(()=>[...document.querySelectorAll('script[type="application/ld+json"]')].some(s=>{try{return JSON.parse(s.textContent)['@type']==='FAQPage'}catch(e){return false}})));
         let img=await page.evaluate(()=>getComputedStyle(document.querySelector('.hero')).backgroundImage);assert(img.includes('above-900.webp'),img);
-        const loaded=await page.evaluate(async()=>{let i=document.querySelector('picture img[src="icu.jpg"]'); i.scrollIntoView(); await i.decode(); return i.currentSrc});assert(loaded.endsWith('/ext/media/icu-700.webp') || loaded.endsWith('/ext/media/icu-optimized.webp'),loaded);
+        const loaded=await page.evaluate(async()=>{let i=document.querySelector('picture img[src="icu.jpg"]'); i.scrollIntoView(); await i.decode(); return i.currentSrc});assert(['/ext/media/icu-480.webp','/ext/media/icu-960.webp','/ext/media/icu-1600.webp'].some(s=>loaded.endsWith(s)),loaded);
         console.log('✅ العيادات والأسئلة والصورة المحسنة');
       }
       // Removed directory sharing is tested separately against retained offer links.
       await page.close();
+    }
+    // Exercise non-modal fallback and repeated shortcut without losing the opener.
+    {
+      const page=await browser.newPage();
+      await page.evaluateOnNewDocument(()=>{HTMLDialogElement.prototype.showModal=undefined;HTMLDialogElement.prototype.close=undefined;});
+      await page.setRequestInterception(true);page.on('request',r=>r.url().startsWith('https://fonts.googleapis.com/')?void r.respond({status:200,contentType:'text/css',body:''}):void r.continue());
+      await page.goto(`http://127.0.0.1:${port}/`,{waitUntil:'domcontentloaded'});
+      await page.click('.clinical-trigger');
+      await page.keyboard.down('Control');await page.keyboard.press('k');await page.keyboard.up('Control');
+      await page.$eval('.clinical-close',el=>el.click());
+      assert(!(await page.$eval('.clinical-dialog',el=>el.open)),'fallback dialog remains open');
+      assert(await page.$eval('.clinical-trigger',el=>document.activeElement===el),'fallback must restore focus to opener');
+      await page.close();console.log('✅ استعادة التركيز في المتصفح البديل');
+    }
+    // Rejected requests for an old selection must not affect the current clinic.
+    {
+      const page=await browser.newPage();
+      await page.setRequestInterception(true);page.on('request',r=>r.url().startsWith('https://fonts.googleapis.com/')?void r.respond({status:200,contentType:'text/css',body:''}):void r.continue());
+      await page.goto(`http://127.0.0.1:${port}/`,{waitUntil:'domcontentloaded'});
+      await page.evaluate(()=>{window.ServicesSearchData.contact=null;window.pendingContacts=[];window.fetch=()=>new Promise((resolve,reject)=>pendingContacts.push({resolve,reject}));});
+      await page.$eval('[data-clinic-chips] button:nth-child(1)',el=>el.click());
+      await page.$eval('[data-clinic-chips] button:nth-child(2)',el=>el.click());
+      await page.evaluate(()=>{pendingContacts[0].reject(Error('old request'));pendingContacts[1].resolve({ok:true,json:()=>Promise.resolve({whatsappNumber:'967771422070'})});});
+      await page.waitForSelector('[data-clinic-card] a');
+      assert(!(await page.$eval('[data-clinic-card]',el=>el.textContent.includes('تعذر تحميل رابط الحجز'))),'old failure leaked into current selection');
+      await page.$eval('[data-clinic-chips] button:nth-child(3)',el=>el.click());
+      await page.evaluate(()=>pendingContacts[2].reject(Error('current request')));
+      await page.waitForFunction(()=>document.querySelector('[data-clinic-card]').textContent.includes('تعذر تحميل رابط الحجز'));
+      await page.close();console.log('✅ عزل نتائج طلبات العيادات');
     }
   }finally{if(browser)await browser.close();server.kill('SIGTERM');}
 })().catch(e=>{console.error('❌ اختبار الواجهة:',e.stack);process.exitCode=1});

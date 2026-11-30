@@ -21,9 +21,10 @@
 .clinical-trigger:focus-visible,.clinical-chip:focus-visible,.clinical-close:focus-visible,.clinical-wa:focus-visible,.clinical-section summary:focus-visible { outline:3px solid var(--clinical-teal); outline-offset:3px; }
 @media(max-width:600px) { button, [role="button"], input[type="button"], input[type="submit"] { min-height:48px !important; } .clinical-trigger { font-size:.82rem; bottom:5rem; } }
 @media(prefers-reduced-motion:no-preference) { .clinical-trigger,.clinical-chip,.clinical-wa { transition:background-color .18s ease,box-shadow .18s ease; } }
-@supports (background-image: image-set(url("media/above-optimized.webp") type("image/webp") 1x)) { .hero { background-image:image-set(url("media/above-optimized.webp") type("image/webp") 1x); } }
+@supports (background-image: image-set(url("media/above-optimized.webp") type("image/webp") 1x)) { .hero { background-image:url("../above.png"); background-image:image-set(url("media/above-1600.webp") type("image/webp") .75x, url("media/above-optimized.webp") type("image/webp") 1x); } }
 
-@media (max-width:700px) { @supports (background-image: image-set(url("media/above-900.webp") type("image/webp") 1x)) { .hero { background-image:image-set(url("media/above-900.webp") type("image/webp") 1x); } } }
+@media (max-width:700px) { @supports (background-image: image-set(url("media/above-900.webp") type("image/webp") 1x)) { .hero { background-image:url("../above.png"); background-image:image-set(url("media/above-900.webp") type("image/webp") 1x, url("media/above-960.webp") type("image/webp") 2x); } } }
+@media (max-width:360px) { @supports (background-image: image-set(url("media/above-480.webp") type("image/webp") 1x)) { .hero { background-image:url("../above.png"); background-image:image-set(url("media/above-480.webp") type("image/webp") 1x, url("media/above-960.webp") type("image/webp") 2x); } } }
 /* توحيد محافظ للألوان والبطاقات دون تغيير البنية أو النص. */
 body { background-color:var(--clinical-slate); color:var(--clinical-ink); }
 .portal-card,.facility-card,.doctor-single-card,.sg-cards a { border:1px solid #cbd5e1; border-radius:14px; }

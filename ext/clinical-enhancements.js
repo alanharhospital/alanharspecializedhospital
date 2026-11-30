@@ -22,11 +22,12 @@
     var guide = document.createElement('a'); guide.href = new URL('../services/', extBase); guide.textContent = 'تصفح الدليل'; status.appendChild(guide);
   }
   var previousFocus;
-  function open() { previousFocus = document.activeElement; if (!dialog.open && dialog.showModal) dialog.showModal(); else if (!dialog.open) dialog.setAttribute('open', ''); dialog.querySelector('input').focus(); }
-  function close() { if (dialog.close) dialog.close(); else dialog.removeAttribute('open'); }
+  function open() { if (!dialog.open) { previousFocus = document.activeElement; if (dialog.showModal) dialog.showModal(); else dialog.setAttribute('open', ''); } dialog.querySelector('input').focus(); }
+  function restoreFocus() { if (previousFocus && previousFocus.focus) previousFocus.focus(); }
+  function close() { if (dialog.close) dialog.close(); else { dialog.removeAttribute('open'); restoreFocus(); } }
   trigger.addEventListener('click', open);
   dialog.querySelector('.clinical-close').addEventListener('click', close);
-  dialog.addEventListener('close', function () { if (previousFocus && previousFocus.focus) previousFocus.focus(); });
+  dialog.addEventListener('close', restoreFocus);
   document.addEventListener('keydown', function (e) { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); open(); } });
 
   var toastArea = document.createElement('div'); toastArea.className = 'clinical-toasts'; toastArea.setAttribute('aria-live', 'polite'); document.body.appendChild(toastArea);
@@ -69,7 +70,7 @@
         a.textContent = 'الحجز والاستفسار عبر واتساب'; card.appendChild(a);
       }
       if (window.ServicesSearchData && window.ServicesSearchData.contact) addBooking(window.ServicesSearchData.contact);
-      else fetch(new URL('data/contact.json', extBase)).then(function (r) { if (!r.ok) throw Error('contact'); return r.json(); }).then(addBooking).catch(function () { var p=document.createElement('p'); p.textContent='تعذر تحميل رابط الحجز؛ يرجى المحاولة لاحقًا.'; card.appendChild(p); });
+      else fetch(new URL('data/contact.json', extBase)).then(function (r) { if (!r.ok) throw Error('contact'); return r.json(); }).then(addBooking).catch(function () { if (selection !== selected) return; var p=document.createElement('p'); p.textContent='تعذر تحميل رابط الحجز؛ يرجى المحاولة لاحقًا.'; card.appendChild(p); });
       card.hidden = false;
     });
     chips.appendChild(chip);
