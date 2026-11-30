@@ -102,3 +102,14 @@
   ! Cache-Control
   Cache-Control: public, max-age=300, must-revalidate
 # ENH:END 6b2-cache
+
+# ENH:START immutable-fonts-media
+# Replace assets under a new filename whenever their contents change.
+/ext/fonts/files/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/ext/media/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+# ENH:END immutable-fonts-media

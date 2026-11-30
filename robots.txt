@@ -14,3 +14,4 @@ User-agent: Googlebot-Image
 Allow: /
 
 Sitemap: https://alanharhospital.com/sitemap.xml
+Sitemap: https://alanharhospital.com/image-sitemap.xml
