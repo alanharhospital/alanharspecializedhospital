@@ -104,7 +104,7 @@
             "name": "عرض عيادة النساء والولادة مع د. رشا فارع",
             "description": "معاينة مجانية، خصم 50% على السونار، خصم 30% على التحاليل، أدوية مجانية يومي الاثنين والخميس، وخصم 40% على الولادة القيصرية والطبيعية.",
             "url": "https://alanharhospital.com/offers.html#offer-women",
-            ""validThrough": "2026-12-31",
+            "validThrough": "2026-12-31",
             "seller": { "@id": "https://alanharhospital.com/#hospital" }
           }
         },
@@ -417,14 +417,32 @@ dialog#lightbox button{position:absolute;top:-14px;right:-6px;width:40px;height:
   .fab{padding:13px 15px}
 }
 </style>
+<!-- ENH:START clinical-polish -->
+<link rel="stylesheet" href="ext/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="ext/clinical-polish.css?v=3"><link rel="preload" as="image" href="ext/media/above-900.webp" type="image/webp" media="(max-width: 700px)" fetchpriority="high"><link rel="preload" as="image" href="ext/media/above-optimized.webp" type="image/webp" media="(min-width: 701px)" fetchpriority="high">
+<link rel="stylesheet" href="ext/services-search.css?v=5">
+<!-- ENH:END clinical-polish -->
+<!-- ENH:START fixes-6b -->
+<link rel="stylesheet" href="ext/fixes.css?v=2">
+<!-- ENH:END fixes-6b -->
+<!-- ENH:START 6c-brand -->
+<link rel="stylesheet" href="ext/brand.css?v=2">
+<!-- ENH:END 6c-brand -->
+<!-- ENH:START periodic-ads-head -->
+<link rel="stylesheet" href="ext/periodic-ads.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"ImageGallery","name":"العروض الحالية","image":[{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/mener.png","name":"إعلان باقة الجراحات مع الدكتور منير الوصابي: الزائدة والفتق والبواسير والشرخ الشرجي بسعر 130,000 ريال - مستشفى الأنهار التخصصي بالحديدة","description":"إعلان باقة الجراحات مع الدكتور منير الوصابي: الزائدة والفتق والبواسير والشرخ الشرجي بسعر 130,000 ريال - مستشفى الأنهار التخصصي بالحديدة"},{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/women.jpg?v=2","name":"إعلان عرض عيادة النساء والولادة مع الدكتورة رشا فارع - خصم 40% على الولادة حتى نهاية 2026 - مستشفى الأنهار التخصصي بالحديدة","description":"إعلان عرض عيادة النساء والولادة مع الدكتورة رشا فارع - خصم 40% على الولادة حتى نهاية 2026 - مستشفى الأنهار التخصصي بالحديدة"},{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/teeth.jpg","name":"إعلان عرض عيادة الأسنان مع الدكتورة هنادي الخزرجي - خصم 30% على جميع الخدمات - مستشفى الأنهار التخصصي بالحديدة","description":"إعلان عرض عيادة الأسنان مع الدكتورة هنادي الخزرجي - خصم 30% على جميع الخدمات - مستشفى الأنهار التخصصي بالحديدة"},{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/result.jpg","name":"نتائج المخيم الطبي المجاني الرابع: 381 مستفيداً و1271 خدمة مجانية - مستشفى الأنهار التخصصي بالحديدة","description":"نتائج المخيم الطبي المجاني الرابع: 381 مستفيداً و1271 خدمة مجانية - مستشفى الأنهار التخصصي بالحديدة"}]}</script>
+<!-- ENH:END periodic-ads-head -->
 </head>
 <body>
+<!-- ENH:START fixes-6b-skip -->
+<a class="enh-skip-link" href="#enh-main">تخطي إلى المحتوى</a>
+<!-- ENH:END fixes-6b-skip -->
 
 <!-- القائمة العلوية -->
 <header class="header" id="top">
   <nav class="navbar container" aria-label="التنقل الرئيسي">
     <a href="index.html" class="brand" title="الصفحة الرئيسية - مستشفى الأنهار التخصصي بالحديدة">
-      <img src="logo.jpg" alt="شعار مستشفى الأنهار التخصصي بالحديدة" width="48" height="48">
+      <img src="logo.jpg" alt="شعار مستشفى الأنهار التخصصي بالحديدة" width="48" height="48" loading="lazy" decoding="async" srcset="ext/media/logo-480.webp 480w, logo.jpg 920w" sizes="70px">
       <span><strong>مستشفى الأنهار التخصصي</strong><small>أكبر صرح طبي في محافظة الحديدة</small></span>
     </a>
     <button class="menu-toggle" id="menuToggle" aria-label="قائمة التصفح" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -442,7 +460,7 @@ dialog#lightbox button{position:absolute;top:-14px;right:-6px;width:40px;height:
   </nav>
 </header>
 
-<main>
+<main id="enh-main" tabindex="-1">
 <!-- الهيرو -->
 <section class="hero">
   <div class="container">
@@ -495,13 +513,13 @@ dialog#lightbox button{position:absolute;top:-14px;right:-6px;width:40px;height:
     <!-- 1. الجراحة -->
     <article class="offer reveal" id="offer-surgery" data-cat="surgery" data-offer data-start="2026-10-20" data-end="2026-12-30">
       <button type="button" class="poster" data-zoom="mener.png" data-alt="إعلان باقة الجراحات مع الدكتور منير الوصابي - 130,000 ريال" aria-label="تكبير إعلان باقة الجراحات">
-        <img src="mener.png" alt="إعلان باقة الجراحات مع الدكتور منير الوصابي: الزائدة والفتق والبواسير والشرخ الشرجي بسعر 130,000 ريال - مستشفى الأنهار التخصصي بالحديدة" loading="lazy" onerror="this.src='logo.jpg'">
+        <img src="mener.png" alt="إعلان باقة الجراحات مع الدكتور منير الوصابي: الزائدة والفتق والبواسير والشرخ الشرجي بسعر 130,000 ريال - مستشفى الأنهار التخصصي بالحديدة" loading="lazy" onerror="this.src='logo.jpg'" decoding="async" srcset="ext/media/mener-480.webp 480w, mener.png 854w" sizes="(max-width: 600px) calc(100vw - 82px), 503px" width="854" height="1280">
         <span class="zoom">🔍 اضغط للتكبير</span>
       </button>
       <div>
         <div class="offer-top"><span class="cat-tag">🩺 الجراحة العامة</span><span class="status" data-state="active">ساري حتى 30 ديسمبر 2026</span></div>
         <h3>باقة عمليات الزائدة والفتق والبواسير والشرخ الشرجي</h3>
-        <div class="doctor"><img src="menerperson.png" alt="د. منير الوصابي" width="46" height="46" loading="lazy" onerror="this.style.display='none'"><span>د. منير الوصابي - استشاري الجراحة العامة والأوعية الدموية</span></div>
+        <div class="doctor"><img src="menerperson.png" alt="د. منير الوصابي" width="46" height="46" loading="lazy" onerror="this.style.display='none'" decoding="async" srcset="ext/media/menerperson-480.webp 480w, menerperson.png 747w" sizes="75px"><span>د. منير الوصابي - استشاري الجراحة العامة والأوعية الدموية</span></div>
         <div class="price-box"><b>130,000</b><span>ريال يمني - باقة شاملة + معاينة مجانية</span></div>
         <ul class="checks">
           <li>إجراء العملية الجراحية</li>
@@ -532,7 +550,7 @@ dialog#lightbox button{position:absolute;top:-14px;right:-6px;width:40px;height:
       <!-- 2. النساء والولادة -->
     <article class="offer reveal" id="offer-women" data-cat="women" data-offer data-end="2026-12-31">
       <button type="button" class="poster" data-zoom="women.jpg?v=2" data-alt="إعلان عروض عيادة النساء والولادة مع الدكتورة رشا فارع - ساري حتى نهاية 2026" aria-label="تكبير إعلان النساء والولادة">
-        <img src="women.jpg?v=2" alt="إعلان عرض عيادة النساء والولادة مع الدكتورة رشا فارع - خصم 40% على الولادة حتى نهاية 2026 - مستشفى الأنهار التخصصي بالحديدة" loading="lazy" onerror="this.src='logo.jpg'">
+        <img src="women.jpg?v=2" alt="إعلان عرض عيادة النساء والولادة مع الدكتورة رشا فارع - خصم 40% على الولادة حتى نهاية 2026 - مستشفى الأنهار التخصصي بالحديدة" loading="lazy" onerror="this.src='logo.jpg'" decoding="async" srcset="ext/media/women-480.webp 480w, women.jpg?v=2 667w" sizes="(max-width: 600px) calc(100vw - 82px), 503px" width="667" height="1000">
         <span class="zoom">🔍 اضغط للتكبير</span>
       </button>
       <div>
@@ -566,7 +584,7 @@ dialog#lightbox button{position:absolute;top:-14px;right:-6px;width:40px;height:
     <!-- 3. الأسنان -->
     <article class="offer reveal" id="offer-teeth" data-cat="teeth" data-offer data-end="2026-12-31">
       <button type="button" class="poster" data-zoom="teeth.jpg" data-alt="إعلان عرض عيادة الأسنان مع الدكتورة هنادي الخزرجي" aria-label="تكبير إعلان الأسنان">
-        <img src="teeth.jpg" alt="إعلان عرض عيادة الأسنان مع الدكتورة هنادي الخزرجي - خصم 30% على جميع الخدمات - مستشفى الأنهار التخصصي بالحديدة" loading="lazy" onerror="this.src='logo.jpg'">
+        <img src="teeth.jpg" alt="إعلان عرض عيادة الأسنان مع الدكتورة هنادي الخزرجي - خصم 30% على جميع الخدمات - مستشفى الأنهار التخصصي بالحديدة" loading="lazy" onerror="this.src='logo.jpg'" decoding="async" srcset="ext/media/teeth-480.webp 480w, teeth.jpg 904w" sizes="(max-width: 600px) calc(100vw - 82px), 503px" width="904" height="1280">
         <span class="zoom">🔍 اضغط للتكبير</span>
       </button>
       <div>
@@ -637,7 +655,7 @@ dialog#lightbox button{position:absolute;top:-14px;right:-6px;width:40px;height:
 
       <figure class="res-fig">
         <button type="button" data-zoom="result.jpg" data-alt="نتائج المخيم الطبي المجاني الرابع" aria-label="تكبير صورة النتائج">
-          <img src="result.jpg" alt="نتائج المخيم الطبي المجاني الرابع: 381 مستفيداً و1271 خدمة مجانية - مستشفى الأنهار التخصصي بالحديدة" loading="lazy" onerror="this.src='logo.jpg'">
+          <img src="result.jpg" alt="نتائج المخيم الطبي المجاني الرابع: 381 مستفيداً و1271 خدمة مجانية - مستشفى الأنهار التخصصي بالحديدة" loading="lazy" onerror="this.src='logo.jpg'" decoding="async" srcset="ext/media/result-480.webp 480w, result.jpg 521w" sizes="(max-width: 600px) calc(100vw - 82px), 760px" width="521" height="1080">
         </button>
         <figcaption>نتائج المخيم الطبي المجاني الرابع (اضغط على الصورة لتكبيرها)</figcaption>
       </figure>
@@ -763,6 +781,9 @@ dialog#lightbox button{position:absolute;top:-14px;right:-6px;width:40px;height:
     </div>
   </div>
 </section>
+<!-- ENH:START periodic-ads-container -->
+<section id="periodic-ads" class="periodic-ads"></section>
+<!-- ENH:END periodic-ads-container -->
 </main>
 
 <!-- الفوتر -->
@@ -770,7 +791,7 @@ dialog#lightbox button{position:absolute;top:-14px;right:-6px;width:40px;height:
   <div class="container">
     <div class="footer-content">
       <div class="footer-brand">
-        <img src="logo.jpg" alt="شعار المستشفى" loading="lazy">
+        <img src="logo.jpg" alt="شعار المستشفى" loading="lazy" decoding="async" srcset="ext/media/logo-480.webp 480w, logo.jpg 920w" sizes="70px" width="920" height="920">
         <h3>مستشفى الأنهار التخصصي</h3>
         <p>أكبر صرح طبي في محافظة الحديدة — صحتكم مسؤوليتنا ❤️</p>
       </div>
@@ -809,6 +830,11 @@ dialog#lightbox button{position:absolute;top:-14px;right:-6px;width:40px;height:
       <a href="#top" class="to-top">العودة للأعلى ↑</a>
     </div>
   </div>
+        <!-- ENH:START services-guide-link -->
+        <p class="enh-guide-link" style="text-align:center;margin:1rem 0 0;font-size:0.95rem">
+            <a href="services/" style="color:#0a2a5e;font-weight:700;text-decoration:underline">ابحث عن خدمة</a>
+        </p>
+        <!-- ENH:END services-guide-link -->
 </footer>
 
 <a href="https://wa.me/967735539107?text=السلام%20عليكم%2C%20أريد%20الاستفسار%20عن%20العروض" target="_blank" rel="noopener" class="fab" title="تواصل عبر واتساب">
@@ -819,7 +845,7 @@ dialog#lightbox button{position:absolute;top:-14px;right:-6px;width:40px;height:
 
 <dialog id="lightbox" aria-label="عرض الصورة بحجم كبير">
   <button type="button" id="lbClose" aria-label="إغلاق">×</button>
-  <img id="lbImg" src="" alt="">
+  <img id="lbImg" src="" alt="" loading="lazy" decoding="async">
 </dialog>
 
 <script>
@@ -921,5 +947,17 @@ dialog#lightbox button{position:absolute;top:-14px;right:-6px;width:40px;height:
   });
 })();
 </script>
+<!-- ENH:START medical-disclaimer -->
+<script src="ext/disclaimer/disclaimer.js?v=2" defer></script>
+<!-- ENH:END medical-disclaimer -->
+<!-- ENH:START clinical-enhancements -->
+<script src="ext/data/services-index.js?v=8"></script>
+<script src="ext/services-search.js?v=8" defer></script>
+<script src="ext/clinical-enhancements.js?v=2" defer></script>
+<!-- ENH:END clinical-enhancements -->
+<!-- ENH:START periodic-ads-scripts -->
+<script src="ext/periodic-ads-data.js?v=1" defer></script>
+<script src="ext/periodic-ads.js?v=1" defer></script>
+<!-- ENH:END periodic-ads-scripts -->
 </body>
 </html>

@@ -13,15 +13,33 @@
     <!-- أيقونة الموقع -->
     <link rel="icon" type="image/jpeg" href="logo.jpg">
     <!-- استدعاء ملف التنسيقات الموحد -->
-    <link rel="stylesheet" href="style.css?v=4">
+    <link rel="stylesheet" href="style.css?v=10">
+<!-- ENH:START clinical-polish -->
+<link rel="stylesheet" href="ext/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="ext/clinical-polish.css?v=3">
+<link rel="stylesheet" href="ext/services-search.css?v=5">
+<!-- ENH:END clinical-polish -->
+<!-- ENH:START fixes-6b -->
+<link rel="stylesheet" href="ext/fixes.css?v=2">
+<!-- ENH:END fixes-6b -->
+<!-- ENH:START fixes-6b-canonical -->
+<link rel="canonical" href="https://alanharhospital.com/news.html">
+<meta property="og:url" content="https://alanharhospital.com/news.html">
+<!-- ENH:END fixes-6b-canonical -->
+<!-- ENH:START 6c-brand -->
+<link rel="stylesheet" href="ext/brand.css?v=2">
+<!-- ENH:END 6c-brand -->
 </head>
 <body>
+<!-- ENH:START fixes-6b-skip -->
+<a class="enh-skip-link" href="#enh-main">تخطي إلى المحتوى</a>
+<!-- ENH:END fixes-6b-skip -->
 
     <!-- 1. القائمة العلوية الموحدة (10 روابط) -->
     <header class="header" id="top">
         <nav class="navbar container" aria-label="القائمة الرئيسية">
             <a href="index.html" class="brand">
-                <img src="logo.jpg" alt="شعار مستشفى الأنهار التخصصي" class="brand-logo">
+                <img src="logo.jpg" alt="شعار مستشفى الأنهار التخصصي" class="brand-logo" loading="lazy" decoding="async" srcset="ext/media/logo-480.webp 480w, logo.jpg 920w" sizes="70px" width="920" height="920">
                 <span>
                     <strong>مستشفى الأنهار</strong>
                     <small>التخصصي</small>
@@ -56,7 +74,7 @@
     </section>
 
     <!-- 3. المقال الطبي الأصلي ورابط الفيسبوك -->
-    <main class="section-padding">
+    <main class="section-padding" id="enh-main" tabindex="-1">
         <div class="container">
             
             <article class="appointment-form-container" style="max-width: 900px; margin: 0 auto;">
@@ -75,7 +93,7 @@
 
                 <!-- زر الفيسبوك المباشر الرسمي المزود بالـ SVG -->
                 <div style="border-top: 1px solid var(--border-color); padding-top: 1.5rem; margin-top: 1.5rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
-                    <a href="https://www.facebook.com/share/184HiWcWcP/" target="_blank" rel="noopener noreferrer" class="btn" style="background-color: #1877F2; color: #ffffff; gap: 0.5rem;">
+                    <a href="https://www.facebook.com/profile.php?id=61565589033008" target="_blank" rel="noopener noreferrer" class="btn" style="background-color: #1877F2; color: #ffffff; gap: 0.5rem;">
                         <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
                         </svg>
@@ -92,16 +110,14 @@
     <footer class="footer">
         <div class="container footer-content">
             <div class="footer-brand">
-                <img src="logo.jpg" alt="شعار المستشفى" class="footer-logo">
+                <img src="logo.jpg" alt="شعار المستشفى" class="footer-logo" loading="lazy" decoding="async" srcset="ext/media/logo-480.webp 480w, logo.jpg 920w" sizes="70px" width="920" height="920">
                 <div>
                     <h3>مستشفى الأنهار التخصصي</h3>
                     <p>صحتكم مسؤوليتنا ❤️</p>
                 </div>
             </div>
             <div class="footer-social">
-                <a href="https://www.facebook.com/share/184HiWcWcP/" target="_blank" rel="noopener noreferrer">فيسبوك</a>
-                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer">يوتيوب</a>
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">إنستغرام</a>
+                <a href="https://www.facebook.com/profile.php?id=61565589033008" target="_blank" rel="noopener noreferrer">فيسبوك</a>
             </div>
             <div class="footer-bottom">
                 <p>© 2026 مستشفى الأنهار التخصصي - جميع الحقوق محفوظة.</p>
@@ -109,8 +125,21 @@
                 <a href="#top" class="back-to-top">العودة للأعلى ↑</a>
             </div>
         </div>
-    </footer>
+            <!-- ENH:START services-guide-link -->
+        <p class="enh-guide-link" style="text-align:center;margin:1rem 0 0;font-size:0.95rem">
+            <a href="services/" style="color:#0a2a5e;font-weight:700;text-decoration:underline">ابحث عن خدمة</a>
+        </p>
+        <!-- ENH:END services-guide-link -->
+</footer>
 
-    <script src="script.js?v=4"></script>
+    <script src="script.js?v=10"></script>
+<!-- ENH:START medical-disclaimer -->
+<script src="ext/disclaimer/disclaimer.js?v=2" defer></script>
+<!-- ENH:END medical-disclaimer -->
+<!-- ENH:START clinical-enhancements -->
+<script src="ext/data/services-index.js?v=8"></script>
+<script src="ext/services-search.js?v=8" defer></script>
+<script src="ext/clinical-enhancements.js?v=2" defer></script>
+<!-- ENH:END clinical-enhancements -->
 </body>
 </html>

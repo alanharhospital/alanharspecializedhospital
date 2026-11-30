@@ -22,7 +22,7 @@
 
     <!-- بيانات المشاركة -->
     <meta property="og:type" content="website">
-    <meta property="og:locale" content="ar_AR">
+    <meta property="og:locale" content="ar_YE">
     <meta property="og:site_name" content="مستشفى الأنهار التخصصي">
 
     <meta
@@ -1180,9 +1180,23 @@
       ]
     }
     </script>
+<!-- ENH:START clinical-polish -->
+<link rel="stylesheet" href="ext/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="ext/clinical-polish.css?v=3">
+<link rel="stylesheet" href="ext/services-search.css?v=5">
+<!-- ENH:END clinical-polish -->
+<!-- ENH:START fixes-6b -->
+<link rel="stylesheet" href="ext/fixes.css?v=2">
+<!-- ENH:END fixes-6b -->
+<!-- ENH:START 6c-brand -->
+<link rel="stylesheet" href="ext/brand.css?v=2">
+<!-- ENH:END 6c-brand -->
 </head>
 
 <body id="top">
+<!-- ENH:START fixes-6b-skip -->
+<a class="enh-skip-link" href="#enh-main">تخطي إلى المحتوى</a>
+<!-- ENH:END fixes-6b-skip -->
 
     <!-- الشريط العلوي -->
     <div class="topbar">
@@ -1201,7 +1215,7 @@
         <div class="container navbar">
 
             <a href="index.html" class="brand">
-                <img src="logo.jpg" alt="شعار مستشفى الأنهار التخصصي">
+                <img src="logo.jpg" alt="شعار مستشفى الأنهار التخصصي" loading="lazy" decoding="async" srcset="ext/media/logo-480.webp 480w, logo.jpg 920w" sizes="70px" width="920" height="920">
                 <span>مستشفى الأنهار التخصصي</span>
             </a>
 
@@ -1247,17 +1261,17 @@
         </div>
     </header>
 
-    <main>
+    <main id="enh-main" tabindex="-1">
 
         <!-- واجهة الصفحة -->
         <section class="pr-hero">
             <div class="container">
 
                 <div class="pr-logo-badge">
-                    <img
+                    <picture><source type="image/webp" srcset="ext/media/shar3-480.webp 480w, ext/media/shar3-960.webp 960w, ext/media/shar3-1600.webp 1600w" sizes="100px"><img
                         src="shar3.png"
                         alt="شعار العلاقات العامة - مستشفى الأنهار التخصصي"
-                    >
+                     fetchpriority="high" decoding="async" srcset="ext/media/shar3-480.webp 480w, ext/media/shar3-960.webp 960w, ext/media/shar3-1600.webp 1600w" sizes="100px" width="2296" height="2223"></picture>
                 </div>
 
                 <h1>بوابة التنسيق الطبي والعلاقات العامة</h1>
@@ -2090,7 +2104,7 @@
                         alt="شعار مستشفى الأنهار التخصصي"
                         class="footer-logo"
                         loading="lazy"
-                    >
+                     decoding="async" srcset="ext/media/logo-480.webp 480w, logo.jpg 920w" sizes="70px" width="920" height="920">
 
                     <div>
                         <h3>مستشفى الأنهار التخصصي</h3>
@@ -2182,7 +2196,12 @@
             </div>
         </div>
 
-    </footer>
+            <!-- ENH:START services-guide-link -->
+        <p class="enh-guide-link" style="text-align:center;margin:1rem 0 0;font-size:0.95rem">
+            <a href="services/" style="color:#0a2a5e;font-weight:700;text-decoration:underline">ابحث عن خدمة</a>
+        </p>
+        <!-- ENH:END services-guide-link -->
+</footer>
 
     <!-- زر واتساب العائم -->
     <a
@@ -2565,5 +2584,13 @@
     });
     </script>
 
+<!-- ENH:START medical-disclaimer -->
+<script src="ext/disclaimer/disclaimer.js?v=2" defer></script>
+<!-- ENH:END medical-disclaimer -->
+<!-- ENH:START clinical-enhancements -->
+<script src="ext/data/services-index.js?v=8"></script>
+<script src="ext/services-search.js?v=8" defer></script>
+<script src="ext/clinical-enhancements.js?v=2" defer></script>
+<!-- ENH:END clinical-enhancements -->
 </body>
 </html>
