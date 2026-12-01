@@ -7,8 +7,31 @@
     document.body.appendChild(bot);
   }
   bot.classList.add('hospital-bot');
-  bot.href = 'https://wa.me/967735539107';
+  var botBase = 'https://wa.me/967735539107';
+  function contextFor(el) {
+    var area = el && el.closest('article,section');
+    var title = area && area.querySelector('h1,h2,h3');
+    if (!title && location.hash) {
+      var id; try { id=decodeURIComponent(location.hash.slice(1)); } catch (_) { id=''; }
+      var target = document.getElementById(id);
+      if (target) title = target.matches('h1,h2,h3') ? target : target.querySelector('h1,h2,h3');
+    }
+    title = title || document.querySelector('h1') || document.querySelector('title');
+    return title ? title.textContent.replace(/\s+/g,' ').trim().slice(0,120) : 'مستشفى الأنهار التخصصي';
+  }
+  function deepLink(title) { return botBase + '?text=' + encodeURIComponent('السلام عليكم، أود الاستفسار عن ' + title + ' في مستشفى الأنهار التخصصي.'); }
+  function setBotContext() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll('article[data-offer]'));
+    var active = cards.find(function (card) { var r=card.getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .4; });
+    bot.href = deepLink(contextFor(active));
+  }
   bot.target = '_blank'; bot.rel = 'noopener noreferrer';
+  document.addEventListener('click',function (event) {
+    var link=event.target.closest('a[href^="https://wa.me/967735539107"]');
+    if (link && link !== bot) link.href=deepLink(contextFor(link));
+  });
+  window.addEventListener('hashchange',setBotContext);
+  setBotContext();
   bot.setAttribute('aria-label', 'بوت واتساب للرد التلقائي 735539107');
   bot.title = 'بوت واتساب للرد التلقائي';
   if (!bot.querySelector('.hospital-bot-icons')) {
@@ -22,6 +45,7 @@
   // This does not remove content or change the search data.
   var timer;
   function place() {
+    setBotContext();
     var floats = [bot];
     var controls = Array.prototype.slice.call(document.querySelectorAll('a[href],button,input:not([type="hidden"]),select,textarea,summary,[data-services-search-panel]'))
       .filter(function (el) {

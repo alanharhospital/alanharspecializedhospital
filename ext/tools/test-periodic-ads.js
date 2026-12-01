@@ -22,7 +22,7 @@ function read(file) {return fs.readFileSync(path.join(tmp,file),'utf8');}
     put('ext/periodic-ads.js',fs.readFileSync(path.join(ROOT,'ext/periodic-ads.js')));
     put('ext/periodic-ads.css',fs.readFileSync(path.join(ROOT,'ext/periodic-ads.css')));
     put('ext/fonts/fonts.css','');
-    put('offers.html','<!doctype html><html><head><meta charset="utf-8"><script src="ext/periodic-ads-data.js" defer></script><script src="ext/periodic-ads.js" defer></script></head><body><section id="periodic-ads" class="periodic-ads"></section></body></html>');
+    put('offers.html','<!doctype html><html><head><meta charset="utf-8"><!-- ENH:START periodic-social --><meta property="og:description" content=""><meta property="og:image" content=""><meta property="og:image:alt" content=""><meta name="twitter:description" content=""><meta name="twitter:image" content=""><!-- ENH:END periodic-social --><script src="ext/periodic-ads-data.js" defer></script><script src="ext/periodic-ads.js" defer></script></head><body><section id="periodic-ads" class="periodic-ads"></section></body></html>');
     put('index.html','<!doctype html><html><head><meta charset="utf-8"><script src="ext/periodic-ads-data.js" defer></script><script src="ext/periodic-ads.js" defer></script></head><body><section id="periodic-ads" class="periodic-ads" data-page="index.html"></section></body></html>');
     save([]);assert.deepStrictEqual(build(tmp,'2026-01-01'),{total:0,current:0,archivePages:0,existing:4});
     assert.equal((read('image-sitemap.xml').match(/<image:image>/g)||[]).length,4);
@@ -43,6 +43,9 @@ function read(file) {return fs.readFileSync(path.join(tmp,file),'utf8');}
     save(items); assert.deepStrictEqual(build(tmp,'2026-01-01'),{total:25,current:12,archivePages:2,existing:4});
     const imageMap=read('image-sitemap.xml'),siteMap=read('sitemap.xml');
     assert.equal((imageMap.match(/<image:image>/g)||[]).length,31);
+    assert(read('offers.html').includes('property="og:image" content="https://alanharhospital.com/ad-25.png"'));
+    assert(read('offers.html').includes('property="og:description" content="صورة اختبار 25 &amp; نص"'));
+    assert(read('offers.html').includes('name="twitter:image" content="https://alanharhospital.com/ad-25.png"'));
     assert(imageMap.includes('<loc>https://alanharhospital.com/</loc>'));
     assert.throws(()=>validate(tmp,{version:1,items:[{...items[0],targetPages:['index.html']}]},{version:1,items:[]},'2026-01-01'),/targetPages/);
     assert.throws(()=>validate(tmp,{version:1,items:[{...items[0],targetPages:['offers.html','unknown.html']}]},{version:1,items:[]},'2026-01-01'),/targetPages/);

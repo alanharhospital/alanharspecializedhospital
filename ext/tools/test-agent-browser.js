@@ -76,7 +76,7 @@ const CLI = path.join(ROOT, 'ext/node_modules/.bin/agent-browser');
         const result=JSON.parse(run('eval','--json',probe));
         const d=result.data.result, label=page+' '+width+'px';
         assert(d.bot && d.bot.position==='fixed' && d.bot.display!=='none' && d.bot.visibility==='visible' && d.bot.w>0 && d.bot.h>=47.9, label+' زر البوت: '+JSON.stringify(d.bot));
-        assert.equal(d.link,'https://wa.me/967735539107', label+' رابط البوت');
+        { const link=new URL(d.link); assert.equal(link.origin+link.pathname,'https://wa.me/967735539107',label+' رابط البوت'); assert(link.searchParams.get('text')?.includes('مستشفى الأنهار التخصصي'),label+' رسالة الاستفسار'); }
         assert.notEqual(d.botLazy,'lazy',label+' lazy لزر البوت');
         assert(d.number && d.number.includes('735539107') && d.numberBox.display!=='none' && d.numberBox.w>0 && d.robot && d.whatsapp, label+' أيقونات ورقم البوت');
         assert(d.overflow<=1, label+' تجاوز أفقي: '+d.overflow);

@@ -116,7 +116,7 @@ async function main() {
     run(process.execPath,['ext/tools/test-publisher-input.js']);
     await verifyIssue();
     git(['config','user.name','github-actions[bot]']);git(['config','user.email','41898282+github-actions[bot]@users.noreply.github.com']);
-    const paths=['ext/periodic-ads.json','ext/periodic-ads-data.js','ext/periodic-ads-index.json','image-sitemap.xml','sitemap.xml',image.slice(1)];
+    const paths=['ext/periodic-ads.json','ext/periodic-ads-data.js','ext/periodic-ads-index.json','image-sitemap.xml','sitemap.xml','offers.html',image.slice(1)];
     if(fs.existsSync(path.join(ROOT,'periodic-ads/archive'))) paths.push('periodic-ads/archive');
     git(['add','--',...paths]);git(['commit','-m',`Publish periodic advertisement issue ${issue.number}`]);
     const sha=git(['rev-parse','HEAD']);

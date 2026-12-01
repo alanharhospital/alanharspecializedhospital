@@ -79,6 +79,22 @@ function archivePage(items, number, pages) {
   const navigation = [number > 1 ? `<a href="/periodic-ads/archive/page-${number-1}/">السابق</a>` : '', number < pages ? `<a href="/periodic-ads/archive/page-${number+1}/">التالي</a>` : ''].filter(Boolean).join(' ');
   return `<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="index,follow">\n<title>أرشيف الإعلانات | مستشفى الأنهار التخصصي</title>\n<link rel="canonical" href="${canonical}">\n<link rel="stylesheet" href="/ext/fonts/fonts.css?v=1">\n<link rel="stylesheet" href="/ext/periodic-ads.css?v=1">\n<link rel="stylesheet" href="/ext/floating-contact.css?v=1">\n<script type="application/ld+json">${jsonForHtml(gallery)}</script>\n</head>\n<body class="periodic-archive">\n<main class="periodic-ads">\n  <h1>أرشيف الإعلانات</h1>\n  <a href="/offers.html#periodic-ads">العروض والإعلانات</a>\n  <div class="periodic-ads-grid">\n${cards}\n  </div>\n  <nav aria-label="صفحات أرشيف الإعلانات">${navigation}</nav>\n</main>\n<script src="/ext/floating-contact.js?v=1" defer></script>\n</body>\n</html>\n`;
 }
+function socialPreview(source, item) {
+  if (!item) return source;
+  const start='<!-- ENH:START periodic-social -->', end='<!-- ENH:END periodic-social -->';
+  if (source.split(start).length!==2 || source.split(end).length!==2 || source.indexOf(start)>source.indexOf(end)) throw Error('Missing or duplicate social preview markers');
+  const a=source.indexOf(start)+start.length,b=source.indexOf(end);
+  let block=source.slice(a,b);
+  for (const [attr,key,value] of [
+    ['property','og:description',item.description], ['property','og:image',asUrl(item.image)],
+    ['property','og:image:alt',item.description], ['name','twitter:description',item.description], ['name','twitter:image',asUrl(item.image)]
+  ]) {
+    const pattern=new RegExp('(<meta\\s+'+attr+'="'+key+'"\\s+content=")[^"]*("\\s*/?>)','g');
+    let n=0; block=block.replace(pattern,(_,before,after)=>{n++;return before+html(value)+after;});
+    if(n!==1) throw Error('Missing or duplicate social tag: '+key);
+  }
+  return source.slice(0,a)+block+source.slice(b);
+}
 function sitemap(current, archives, home) {
   const group = (page, images) => `  <url>\n    <loc>${html(page)}</loc>\n${images.map(image => `    <image:image><image:loc>${html(asUrl(image))}</image:loc></image:image>`).join('\n')}\n  </url>`;
   const groups = [group(ORIGIN + '/offers.html', [...EXISTING, ...current.map(x=>x.image)])];
@@ -112,7 +128,8 @@ function build(root = ROOT, today = new Date().toISOString().slice(0,10)) {
     [path.join(root,'ext/periodic-ads-data.js'), `'use strict';\nwindow.PeriodicAds = ${jsonForHtml({items:current,hasArchive:archives.length>0,byPage:{'index.html':home}})};\n`],
     [indexPath, JSON.stringify({version:1,items:items.map(({id,image})=>({id,image}))},null,2)+'\n'],
     [path.join(root,'image-sitemap.xml'), sitemap(current,archives,home)],
-    [sitemapPath, nextSite]
+    [sitemapPath, nextSite],
+    [path.join(root,'offers.html'), socialPreview(fs.readFileSync(path.join(root,'offers.html'),'utf8'), current[0])]
   ];
   archives.forEach((page,i)=>output.push([path.join(archiveDir,`page-${i+1}`,'index.html'), archivePage(page,i+1,archives.length)]));
   for (const [file,content] of output) { fs.mkdirSync(path.dirname(file),{recursive:true}); fs.writeFileSync(file,content); }
