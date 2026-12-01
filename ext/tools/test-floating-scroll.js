@@ -62,7 +62,7 @@ const pages = ['index.html','offers.html','pr.html','clinics.html','doctors.html
     await page.setRequestInterception(true);page.on('request',r=>r.url().startsWith(origin+'/')?r.continue():r.abort());
     await page.goto(origin+'/offers.html',{waitUntil:'load'});
     const bot=await page.$eval('a.hospital-bot',e=>({href:e.getAttribute('href'),position:getComputedStyle(e).position,number:e.querySelector('.hospital-bot-number').innerText,icons:[...e.querySelectorAll('.hospital-bot-icons[aria-hidden="true"] svg')].map(i=>{const r=i.getBoundingClientRect(),s=getComputedStyle(i);return r.width>0&&r.height>0&&s.visibility==='visible'&&s.display!=='none'}),visibility:getComputedStyle(e).visibility,display:getComputedStyle(e).display}));
-    assert.equal(bot.href,'https://wa.me/967735539107');assert.equal(bot.position,'fixed');assert(bot.number.includes('735539107')&&bot.icons.length===2&&bot.icons.every(Boolean)&&bot.visibility==='visible'&&bot.display!=='none');
+    {const link=new URL(bot.href);assert.equal(link.origin+link.pathname,'https://wa.me/967735539107');assert(link.searchParams.get('text').includes('العروض'));}assert.equal(bot.position,'fixed');assert(bot.number.includes('735539107')&&bot.icons.length===2&&bot.icons.every(Boolean)&&bot.visibility==='visible'&&bot.display!=='none');
     await page.close();console.log(`✅ scroll: ${total} interactive controls; offers bot SVG and number without JS`);
   } finally {await browser.close();}
 })().catch(err=>{console.error('❌ scroll/no-JS:',err.stack);process.exitCode=1;});

@@ -48,7 +48,9 @@ const ROOT=path.resolve(__dirname,'../..'), puppeteer=require('puppeteer-core'),
         await page.click('.clinical-section details summary'); assert(await page.$eval('.clinical-section details',x=>x.open));
         assert(await page.evaluate(()=>[...document.querySelectorAll('script[type="application/ld+json"]')].some(s=>{try{return JSON.parse(s.textContent)['@type']==='FAQPage'}catch(e){return false}})));
         let img=await page.evaluate(()=>getComputedStyle(document.querySelector('.hero')).backgroundImage);assert(img.includes('above-700-q68-v1.webp') && img.includes('above-960.webp'),img);
-        const loaded=await page.evaluate(async()=>{let i=document.querySelector('picture img[src="icu.jpg"]'); i.scrollIntoView(); await i.decode(); return i.currentSrc});assert(['/ext/media/icu-480.webp','/ext/media/icu-960.webp','/ext/media/icu-1600.webp'].some(s=>loaded.endsWith(s)),loaded);
+        await page.$eval('picture img[src="icu.jpg"]',i=>i.scrollIntoView());
+        await page.waitForFunction(()=>{const i=document.querySelector('picture img[src="icu.jpg"]');return i.complete&&i.naturalWidth>0},{timeout:10000});
+        const loaded=await page.$eval('picture img[src="icu.jpg"]',async i=>{await i.decode();return i.currentSrc});assert(['/ext/media/icu-480.webp','/ext/media/icu-960.webp','/ext/media/icu-1600.webp'].some(s=>loaded.endsWith(s)),loaded);
         console.log('✅ العيادات والأسئلة والصورة المحسنة');
       }
       // Removed directory sharing is tested separately against retained offer links.

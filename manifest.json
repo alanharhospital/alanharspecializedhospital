@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "مستشفى الأنهار التخصصي",
+  "short_name": "مستشفى الأنهار",
+  "description": "معلومات المستشفى والعيادات والتواصل في الحديدة",
+  "lang": "ar-YE",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0a2a5e",
+  "icons": [
+    {"src": "ext/pwa/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "ext/pwa/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}
