@@ -21,7 +21,8 @@
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Resource-Policy: same-origin
   X-Permitted-Cross-Domain-Policies: none
-  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; frame-src 'none'; frame-ancestors 'self'; form-action 'self' mailto: https://wa.me; base-uri 'self'; object-src 'none'; manifest-src 'self'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=86400
+  Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; frame-src https://www.google.com; worker-src 'self'; frame-ancestors 'self'; form-action 'self' mailto: https://wa.me; base-uri 'self'; object-src 'none'; manifest-src 'self'
 
 # ---------------------------------------------------------------------
 # 2) الصور — كاش سنة كاملة (أسماء ثابتة لا تتغير)
@@ -65,7 +66,7 @@
   Cache-Control: public, max-age=0, must-revalidate
 
 # ---------------------------------------------------------------------
-# 5) service worker (غير موجود حاليًا، وقاعدة احتياطية للمستقبل)
+# 5) service worker — يجب إعادة التحقق قبل استخدام نسخة جديدة
 # ---------------------------------------------------------------------
 /sw.js
   Cache-Control: no-cache, must-revalidate

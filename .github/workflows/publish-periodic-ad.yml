@@ -1,0 +1,48 @@
+name: نشر إعلان دوري
+on:
+  issues:
+    types: [opened]
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+  checks: read
+concurrency:
+  group: periodic-ad-${{ github.event.issue.number }}
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: startsWith(github.event.issue.title, '[نشر إعلان]') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: أدوات الصور
+        run: |
+          if ! command -v convert >/dev/null || ! command -v identify >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y imagemagick
+          fi
+      - name: تثبيت أدوات الاختبار دون تشغيل سكربتات التثبيت
+        run: npm ci --prefix ext --ignore-scripts --no-audit --no-fund
+      - name: فحص الطلب وإنشاء الإعلان
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISHER_COMMENT_MARKER: /tmp/periodic-ad-status-commented
+        run: node ext/tools/publish-periodic-ad.js
+      - name: إبلاغ الفشل قبل إنشاء تعليق
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [ ! -f /tmp/periodic-ad-status-commented ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER/comments" -f 'body=❌ فشلت مهمة الناشر قبل تأكيد النشر. يرجى مراجعة سجل Actions والتأكد من حالة main قبل إعادة المحاولة.'
+          fi

@@ -1,17 +1,58 @@
-# robots.txt — مستشفى الأنهار التخصصي | Al-Anhar Specialized Hospital
-# https://alanharhospital.com
+# قواعد إرشادية للزواحف؛ قد تختلف إعدادات طبقة Cloudflare عن هذا الملف.
 
 User-agent: *
 Allow: /
 Disallow: /404.html
-
-# لا نريد فهرسة صفحات البحث الداخلي (غير موجودة حالياً، للأمان المستقبلي)
 Disallow: /*?s=
 Disallow: /*?q=
 
-# روابط الصور مفتوحة لمحركات البحث
+User-agent: Googlebot
+Allow: /
+Disallow: /404.html
+Disallow: /*?s=
+Disallow: /*?q=
+
 User-agent: Googlebot-Image
 Allow: /
+Disallow: /404.html
+Disallow: /*?s=
+Disallow: /*?q=
+
+User-agent: Bingbot
+Allow: /
+Disallow: /404.html
+Disallow: /*?s=
+Disallow: /*?q=
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /404.html
+Disallow: /*?s=
+Disallow: /*?q=
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /404.html
+Disallow: /*?s=
+Disallow: /*?q=
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /404.html
+Disallow: /*?s=
+Disallow: /*?q=
+
+User-agent: Applebot
+Allow: /
+Disallow: /404.html
+Disallow: /*?s=
+Disallow: /*?q=
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
 
 Sitemap: https://alanharhospital.com/sitemap.xml
 Sitemap: https://alanharhospital.com/image-sitemap.xml

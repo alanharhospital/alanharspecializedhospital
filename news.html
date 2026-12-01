@@ -16,11 +16,11 @@
     <link rel="stylesheet" href="style.css?v=10">
 <!-- ENH:START clinical-polish -->
 <link rel="stylesheet" href="ext/fonts/fonts.css?v=1">
-<link rel="stylesheet" href="ext/clinical-polish.css?v=3">
+<link rel="stylesheet" href="ext/clinical-polish.css?v=4">
 <link rel="stylesheet" href="ext/services-search.css?v=5">
 <!-- ENH:END clinical-polish -->
 <!-- ENH:START fixes-6b -->
-<link rel="stylesheet" href="ext/fixes.css?v=2">
+<link rel="stylesheet" href="ext/fixes.css?v=3">
 <!-- ENH:END fixes-6b -->
 <!-- ENH:START fixes-6b-canonical -->
 <link rel="canonical" href="https://alanharhospital.com/news.html">
@@ -29,6 +29,23 @@
 <!-- ENH:START 6c-brand -->
 <link rel="stylesheet" href="ext/brand.css?v=2">
 <!-- ENH:END 6c-brand -->
+<!-- ENH:START mobile-contact -->
+<link rel="stylesheet" href="ext/floating-contact.css?v=1">
+<!-- ENH:END mobile-contact -->
+<!-- ENH:START phase2-metadata -->
+<link rel="llms" href="/llms.txt">
+<meta property="og:title" content="الأخبار والإنجازات الطبية | مستشفى الأنهار التخصصي">
+<meta property="og:description" content="أحدث الأخبار والإنجازات الطبية بمستشفى الأنهار التخصصي بالحديدة.">
+<meta property="og:image" content="https://alanharhospital.com/logo.jpg">
+<meta property="og:locale" content="ar_YE">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://alanharhospital.com/logo.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Hospital","@id":"https://alanharhospital.com/#hospital","name":"مستشفى الأنهار التخصصي","url":"https://alanharhospital.com/","address":{"@type":"PostalAddress","streetAddress":"شارع صنعاء - أمام كلية الشفاء","addressLocality":"الحديدة","addressCountry":"YE"},"telephone":["+967-3-235270","+967-735539107","+967-771422070"]},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"الرئيسية","item":"https://alanharhospital.com/"},{"@type":"ListItem","position":2,"name":"الأخبار والإنجازات","item":"https://alanharhospital.com/news.html"}]},{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/logo.jpg","name":"شعار مستشفى الأنهار التخصصي","description":"شعار مستشفى الأنهار التخصصي"}]}</script>
+<!-- ENH:END phase2-metadata -->
+<!-- ENH:START phase3-pwa -->
+<link rel="manifest" href="manifest.json">
+<script src="ext/pwa-register.js" defer></script>
+<!-- ENH:END phase3-pwa -->
 </head>
 <body>
 <!-- ENH:START fixes-6b-skip -->
@@ -39,7 +56,7 @@
     <header class="header" id="top">
         <nav class="navbar container" aria-label="القائمة الرئيسية">
             <a href="index.html" class="brand">
-                <img src="logo.jpg" alt="شعار مستشفى الأنهار التخصصي" class="brand-logo" loading="lazy" decoding="async" srcset="ext/media/logo-480.webp 480w, logo.jpg 920w" sizes="70px" width="920" height="920">
+                <img src="logo.jpg" alt="شعار مستشفى الأنهار التخصصي" class="brand-logo" decoding="async" srcset="ext/media/logo-480.webp 480w, logo.jpg 920w" sizes="70px" width="48" height="48">
                 <span>
                     <strong>مستشفى الأنهار</strong>
                     <small>التخصصي</small>
@@ -110,7 +127,7 @@
     <footer class="footer">
         <div class="container footer-content">
             <div class="footer-brand">
-                <img src="logo.jpg" alt="شعار المستشفى" class="footer-logo" loading="lazy" decoding="async" srcset="ext/media/logo-480.webp 480w, logo.jpg 920w" sizes="70px" width="920" height="920">
+                <img src="logo.jpg" alt="شعار المستشفى" class="footer-logo" decoding="async" srcset="ext/media/logo-480.webp 480w, logo.jpg 920w" sizes="70px" width="55" height="55">
                 <div>
                     <h3>مستشفى الأنهار التخصصي</h3>
                     <p>صحتكم مسؤوليتنا ❤️</p>
@@ -141,5 +158,8 @@
 <script src="ext/services-search.js?v=8" defer></script>
 <script src="ext/clinical-enhancements.js?v=2" defer></script>
 <!-- ENH:END clinical-enhancements -->
+<!-- ENH:START mobile-contact-script -->
+<script src="ext/floating-contact.js?v=1" defer></script>
+<!-- ENH:END mobile-contact-script -->
 </body>
 </html>
