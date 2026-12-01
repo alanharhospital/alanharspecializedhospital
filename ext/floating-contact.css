@@ -1,0 +1,25 @@
+/* Separate direct contact from the automated WhatsApp bot. */
+.hospital-bot, a.fab.hospital-bot {
+  position:fixed !important; left:12px !important; right:auto !important;
+  bottom:max(12px, env(safe-area-inset-bottom)) !important;
+  z-index:1100; box-sizing:border-box; display:inline-flex !important;
+  align-items:center; justify-content:center; gap:7px; margin:0 !important;
+  min-height:48px !important; padding:8px 12px; border:2px solid #fff; border-radius:28px;
+  background:#075e54; color:#fff; box-shadow:0 4px 15px #0004;
+  font:700 14px/1.3 'Cairo',sans-serif; text-decoration:none;
+}
+.hospital-bot:hover { background:#064c45; color:#fff; }
+.hospital-bot svg { display:block; width:23px; height:23px; flex:0 0 23px; }
+.hospital-bot .hospital-bot-number { display:inline !important; white-space:nowrap; }
+.hospital-bot .hospital-bot-legacy-icon { display:none; }
+.hospital-bot:focus-visible { outline:3px solid #1684d4; outline-offset:3px; }
+.hospital-bot { transition:none !important; transform:none !important; }
+/* Space inside the footer keeps its final links accessible when scrolled to the end. */
+footer { padding-bottom: calc(90px + env(safe-area-inset-bottom)) !important; }
+body[data-services-standalone] main, body.periodic-archive main { padding-bottom: calc(90px + env(safe-area-inset-bottom)) !important; }
+@media print { .hospital-bot { display:none !important; } }
+
+.hospital-bot-icons { display:inline-flex; align-items:center; gap:3px; flex-shrink:0; }
+
+.direct-contact-note { color:#fff; padding:0 1rem; }
+.direct-contact-note a { color:inherit; }

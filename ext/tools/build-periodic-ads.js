@@ -7,6 +7,7 @@
 // Published IDs and image paths are append-only; this tool never deletes files.
 const fs = require('fs');
 const path = require('path');
+const {dimensions} = require('./image-dimensions.js');
 const ROOT = path.resolve(__dirname, '../..');
 const ORIGIN = 'https://alanharhospital.com';
 const PER_PAGE = 12;
@@ -62,9 +63,9 @@ function imageObject(item) {
 function archivePage(items, number, pages) {
   const canonical = pageUrl(number);
   const gallery = {'@context':'https://schema.org','@type':'ImageGallery',name:'أرشيف الإعلانات',url:canonical,image:items.map(imageObject)};
-  const cards = items.map(item => `      <figure id="${html(item.id)}"><a href="${html(item.image)}"><img src="${html(item.image)}" alt="${html(item.description)}" loading="lazy" decoding="async"></a><figcaption>${html(item.title)}</figcaption></figure>`).join('\n');
+  const cards = items.map(item => `      <figure id="${html(item.id)}"><a href="${html(item.image)}"><img src="${html(item.image)}" alt="${html(item.description)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async"></a><figcaption>${html(item.title)}</figcaption></figure>`).join('\n');
   const navigation = [number > 1 ? `<a href="/periodic-ads/archive/page-${number-1}/">السابق</a>` : '', number < pages ? `<a href="/periodic-ads/archive/page-${number+1}/">التالي</a>` : ''].filter(Boolean).join(' ');
-  return `<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="index,follow">\n<title>أرشيف الإعلانات | مستشفى الأنهار التخصصي</title>\n<link rel="canonical" href="${canonical}">\n<link rel="stylesheet" href="/ext/fonts/fonts.css?v=1">\n<link rel="stylesheet" href="/ext/periodic-ads.css?v=1">\n<script type="application/ld+json">${jsonForHtml(gallery)}</script>\n</head>\n<body class="periodic-archive">\n<main class="periodic-ads">\n  <h1>أرشيف الإعلانات</h1>\n  <a href="/offers.html#periodic-ads">العروض والإعلانات</a>\n  <div class="periodic-ads-grid">\n${cards}\n  </div>\n  <nav aria-label="صفحات أرشيف الإعلانات">${navigation}</nav>\n</main>\n</body>\n</html>\n`;
+  return `<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="index,follow">\n<title>أرشيف الإعلانات | مستشفى الأنهار التخصصي</title>\n<link rel="canonical" href="${canonical}">\n<link rel="stylesheet" href="/ext/fonts/fonts.css?v=1">\n<link rel="stylesheet" href="/ext/periodic-ads.css?v=1">\n<link rel="stylesheet" href="/ext/floating-contact.css?v=1">\n<script type="application/ld+json">${jsonForHtml(gallery)}</script>\n</head>\n<body class="periodic-archive">\n<main class="periodic-ads">\n  <h1>أرشيف الإعلانات</h1>\n  <a href="/offers.html#periodic-ads">العروض والإعلانات</a>\n  <div class="periodic-ads-grid">\n${cards}\n  </div>\n  <nav aria-label="صفحات أرشيف الإعلانات">${navigation}</nav>\n</main>\n<script src="/ext/floating-contact.js?v=1" defer></script>\n</body>\n</html>\n`;
 }
 function sitemap(current, archives) {
   const group = (page, images) => `  <url>\n    <loc>${html(page)}</loc>\n${images.map(image => `    <image:image><image:loc>${html(asUrl(image))}</image:loc></image:image>`).join('\n')}\n  </url>`;
@@ -77,7 +78,7 @@ function build(root = ROOT, today = new Date().toISOString().slice(0,10)) {
   const indexPath = path.join(root,'ext/periodic-ads-index.json');
   const input = JSON.parse(fs.readFileSync(dataPath,'utf8'));
   const previous = fs.existsSync(indexPath) ? JSON.parse(fs.readFileSync(indexPath,'utf8')) : {version:1,items:[]};
-  const items = validate(root,input,previous,today);
+  const items = validate(root,input,previous,today).map(item => ({...item, ...dimensions(path.join(root, item.image.slice(1)))}));
   for (const image of EXISTING) if (!validImage(root,image.split('?')[0])) throw Error('Missing existing offer image: '+image);
   const current = items.slice(0,PER_PAGE), rest = items.slice(PER_PAGE), archives=[];
   for (let i=0;i<rest.length;i+=PER_PAGE) archives.push(rest.slice(i,i+PER_PAGE));

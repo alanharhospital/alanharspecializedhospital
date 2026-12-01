@@ -47,7 +47,7 @@ const ROOT=path.resolve(__dirname,'../..'), puppeteer=require('puppeteer-core'),
         assert.equal(await page.$$eval('.clinical-section details',x=>x.length),5);
         await page.click('.clinical-section details summary'); assert(await page.$eval('.clinical-section details',x=>x.open));
         assert(await page.evaluate(()=>[...document.querySelectorAll('script[type="application/ld+json"]')].some(s=>{try{return JSON.parse(s.textContent)['@type']==='FAQPage'}catch(e){return false}})));
-        let img=await page.evaluate(()=>getComputedStyle(document.querySelector('.hero')).backgroundImage);assert(img.includes('above-900.webp'),img);
+        let img=await page.evaluate(()=>getComputedStyle(document.querySelector('.hero')).backgroundImage);assert(img.includes('above-700-q68-v1.webp') && img.includes('above-960.webp'),img);
         const loaded=await page.evaluate(async()=>{let i=document.querySelector('picture img[src="icu.jpg"]'); i.scrollIntoView(); await i.decode(); return i.currentSrc});assert(['/ext/media/icu-480.webp','/ext/media/icu-960.webp','/ext/media/icu-1600.webp'].some(s=>loaded.endsWith(s)),loaded);
         console.log('✅ العيادات والأسئلة والصورة المحسنة');
       }

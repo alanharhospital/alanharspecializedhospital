@@ -39,6 +39,8 @@ function read(file) {return fs.readFileSync(path.join(tmp,file),'utf8');}
     assert.equal((imageMap.match(/<image:image>/g)||[]).length,29);
     assert.equal((siteMap.match(/<url><loc>/g)||[]).length,2);
     assert(read('periodic-ads/archive/page-1/index.html').includes('/ad-13.png'));
+    assert(read('periodic-ads/archive/page-1/index.html').includes('width="1" height="1"'), 'archive image dimensions');
+    assert(read('ext/periodic-ads-data.js').includes('\"width\":1,\"height\":1'), 'gallery image dimensions');
     assert(read('periodic-ads/archive/page-2/index.html').includes('/ad-01.png'));
     const before=read('image-sitemap.xml');
     save(items.slice(0,24));assert.throws(()=>build(tmp,'2026-01-01'),/cannot be removed/);assert.equal(read('image-sitemap.xml'),before);
