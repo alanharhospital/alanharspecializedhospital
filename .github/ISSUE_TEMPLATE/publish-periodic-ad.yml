@@ -1,0 +1,62 @@
+name: نشر إعلان أو مناسبة
+description: طلب نشر صورة في موقع المستشفى
+title: "[نشر إعلان] "
+body:
+  - type: markdown
+    attributes:
+      value: "هذه التذكرة عامة؛ لا تضع معلومات مرضى أو بيانات خاصة. أبقِ عبارة [نشر إعلان] في بداية عنوان التذكرة، وأرفق صورة واحدة فقط من أحد الحقلين."
+  - type: dropdown
+    id: target_pages
+    attributes:
+      label: صفحة النشر
+      options:
+        - offers.html
+        - offers.html, index.html
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: publish_mode
+    attributes:
+      label: طريقة اعتماد النشر
+      options:
+        - نشر تلقائي مباشر بعد نجاح الفحوصات (Auto-Publish to main)
+        - إنشاء طلب سحب للمراجعة قبل النشر (Create Pull Request)
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: ad_title
+    attributes:
+      label: عنوان المنشور
+      placeholder: جمعة مباركة
+    validations:
+      required: true
+  - type: input
+    id: description
+    attributes:
+      label: وصف الصورة
+      description: صف الصورة بدقة وباختصار.
+    validations:
+      required: true
+  - type: input
+    id: occasion_date
+    attributes:
+      label: تاريخ المناسبة
+      description: اختياري بصيغة YYYY-MM-DD؛ إذا تركته فارغًا نستخدم تاريخ اليوم في اليمن.
+      placeholder: YYYY-MM-DD
+  - type: upload
+    id: image_upload
+    attributes:
+      label: رفع الصورة
+      description: صورة واحدة JPG أو PNG أو WebP؛ اتركه فارغًا إذا استخدمت حقل الإرفاق البديل.
+    validations:
+      required: false
+      accept: ".jpg,.jpeg,.png,.webp"
+  - type: textarea
+    id: image_fallback
+    attributes:
+      label: إرفاق الصورة البديل
+      description: على الجوال ألصق الصورة أو أرفقها هنا إذا لم تستخدم حقل الرفع أعلاه.
+    validations:
+      required: false
