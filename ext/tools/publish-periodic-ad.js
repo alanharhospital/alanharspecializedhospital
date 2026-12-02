@@ -5,7 +5,8 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const {execFileSync,spawnSync} = require('child_process');
-const {parse, imageUrl, authorized, AUTO} = require('./publisher-input');
+const {parse, authorized, AUTO} = require('./publisher-input');
+const {download, convert: imageConvert} = require('./publisher-image');
 const ROOT=path.resolve(__dirname,'../..');
 const repo=process.env.GITHUB_REPOSITORY || '';
 const token=process.env.GITHUB_TOKEN || '';
@@ -30,32 +31,6 @@ async function verifyIssue() {
   if (!['OWNER','MEMBER','COLLABORATOR'].includes(current.author_association)) throw Error('مقدم الطلب غير مخوّل');
   const perms=await api(`/collaborators/${encodeURIComponent(current.user.login)}/permission`);
   if (!authorized(current.author_association,perms.permission)) throw Error('مقدم الطلب لا يمتلك صلاحية كتابة');
-}
-async function download(start,dest) {
-  let url=start;
-  for(let i=0;i<6;i++) {
-    if (!imageUrl(url)) throw Error('رابط الصورة أو التحويل غير مسموح');
-    const r=await fetch(url,{redirect:'manual',signal:AbortSignal.timeout(30000),headers:{'User-Agent':'hospital-ad-publisher'}});
-    if ([301,302,303,307,308].includes(r.status)) {const loc=r.headers.get('location');if(!loc)throw Error('تحويل صورة بلا عنوان');url=new URL(loc,url).href;continue;}
-    if (!r.ok || !r.body) throw Error('تعذر تحميل مرفق الصورة');
-    if (Number(r.headers.get('content-length')||0)>10*1024*1024) throw Error('الصورة أكبر من 10 ميغابايت');
-    const chunks=[]; let total=0;
-    for await (const chunk of r.body) {total+=chunk.length;if(total>10*1024*1024)throw Error('الصورة أكبر من 10 ميغابايت');chunks.push(chunk);}
-    const b=Buffer.concat(chunks);
-    const jpg=b.length>3 && b[0]===0xff && b[1]===0xd8 && b[2]===0xff;
-    const png=b.length>8 && b.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'));
-    const webp=b.length>12 && b.toString('ascii',0,4)==='RIFF' && b.toString('ascii',8,12)==='WEBP';
-    if(!jpg && !png && !webp) throw Error('نوع الصورة الفعلي غير مدعوم');
-    fs.writeFileSync(dest,b,{flag:'wx'});return;
-  }
-  throw Error('تحويلات الصورة كثيرة');
-}
-function imageConvert(src,dst) {
-  const limits=['-limit','memory','256MiB','-limit','map','512MiB','-limit','disk','1GiB'];
-  const meta=run('identify',[...limits,'-ping','-format','%m %w %h %n',src]).trim();
-  const m=/^(JPEG|PNG|WEBP) (\d+) (\d+) 1$/.exec(meta);
-  if(!m || Number(m[2])*Number(m[3])>25000000 || Number(m[2])<1 || Number(m[3])<1) throw Error('الصورة متعددة الإطارات أو أبعادها غير آمنة');
-  run('convert',[...limits,src,'-auto-orient','-resize','1600x1600>','-strip','-quality','88',dst]);
 }
 function git(args,allowFailure=false) {
   const auth=Buffer.from(`x-access-token:${token}`).toString('base64');
@@ -98,13 +73,13 @@ async function main() {
     const data=JSON.parse(fs.readFileSync(dataPath,'utf8'));
     if(data.items.some(x=>x.id===id)) {await comment('هذا الطلب موجود بالفعل في سجل الإعلانات؛ لم تُنشأ نسخة مكررة. تحقق من حالة النشر وروابطه.');return;}
     tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hospital-publisher-'));
-    const input=path.join(tmp,'image'); await download(ad.imageUrl,input);
+    const input=path.join(tmp,'image'); await download(ad.imageUrl,input,{token});
     const image=`/ext/media/periodic-ad-${issue.number}.webp`;
     const output=path.join(ROOT,image.slice(1));
     if(fs.existsSync(output)) throw Error('اسم الصورة موجود مسبقًا؛ لم نستبدله');
-    imageConvert(input,output);
+    const imageInfo=imageConvert(input,output);
     const createdAt=new Date().toISOString();
-    data.items.push({id,date:createdAt.slice(0,10),createdAt,occasionDate:ad.occasionDate,image,title:ad.title,description:ad.description,targetPages:ad.targetPages});
+    data.items.push({id,date:createdAt.slice(0,10),createdAt,occasionDate:ad.occasionDate,image,title:ad.title,description:ad.description,...(ad.content?{content:ad.content}:{}),imageInfo,targetPages:ad.targetPages});
     fs.writeFileSync(dataPath,JSON.stringify(data,null,2)+'\n');
     run('npm',['run','--prefix','ext','build:periodic-ads']);
     // All tests execute as trusted repository code; output is kept out of public logs.

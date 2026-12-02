@@ -31,6 +31,8 @@ function read(file) {return fs.readFileSync(path.join(tmp,file),'utf8');}
       const id='ad-'+String(i).padStart(2,'0'); put(id+'.png',png);
       items.push({id,date:'2025-01-'+String(i).padStart(2,'0'),image:'/'+id+'.png',title:(i===25 || i===13)?'اختبار </script><script>window.bad=1</script>':'إعلان '+i,description:'صورة اختبار '+i+' & نص'});
     }
+    items[24].content='تفاصيل <img src=x onerror=alert(1)> & نص';
+    items[12].content='تفاصيل الأرشيف <script>bad</script>';
     items[0].targetPages=['offers.html','index.html'];
     items[1].targetPages=['offers.html','index.html'];
     const tied = validate(tmp,{version:1,items:[{...items[1],date:'2025-01-01'},items[0]]},{version:1,items:[]},'2026-01-01');
@@ -51,6 +53,7 @@ function read(file) {return fs.readFileSync(path.join(tmp,file),'utf8');}
     assert.throws(()=>validate(tmp,{version:1,items:[{...items[0],targetPages:['offers.html','unknown.html']}]},{version:1,items:[]},'2026-01-01'),/targetPages/);
     assert.equal((siteMap.match(/<url><loc>/g)||[]).length,2);
     assert(read('periodic-ads/archive/page-1/index.html').includes('/ad-13.png'));
+    assert(read('periodic-ads/archive/page-1/index.html').includes('تفاصيل الأرشيف &lt;script&gt;bad&lt;/script&gt;'));
     assert(read('periodic-ads/archive/page-1/index.html').includes('width="1" height="1"'), 'archive image dimensions');
     assert(read('ext/periodic-ads-data.js').includes('"width":1,"height":1'), 'gallery image dimensions');
     assert(read('periodic-ads/archive/page-2/index.html').includes('/ad-01.png'));
@@ -71,6 +74,8 @@ function read(file) {return fs.readFileSync(path.join(tmp,file),'utf8');}
     assert.equal(await page.$$('#periodic-ads figure').then(x=>x.length),12);
     assert((await page.$eval('#periodic-ads figure:first-child img',e=>e.getAttribute('src'))).endsWith('/ad-25.png'));
     assert.equal(await page.evaluate(()=>window.bad),undefined,'title must not execute as HTML');
+    assert.equal(await page.$eval('#periodic-ads figure:first-child figcaption p',e=>e.textContent),'تفاصيل <img src=x onerror=alert(1)> & نص');
+    assert.equal(await page.$$('#periodic-ads figure:first-child figcaption img').then(x=>x.length),0,'post details must be text, not HTML');
     assert(await page.$('#periodic-ads a.periodic-ads-archive-link'));
     const currentSchema=await page.$eval('script[type="application/ld+json"]',e=>JSON.parse(e.textContent));assert.equal(currentSchema.image.length,12);
     await page.goto(`http://127.0.0.1:${port}/index.html`,{waitUntil:'load'});

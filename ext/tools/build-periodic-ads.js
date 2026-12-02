@@ -53,8 +53,9 @@ function validate(root, input, previous, today) {
     for (const [field, value, max] of [['title',title,160],['description',description,500]]) {
       if (typeof value !== 'string' || !value.trim() || value.length > max || /[\u0000-\u001f\u007f]/.test(value)) throw Error(`Entry ${id}: invalid ${field}`);
     }
+    if (item.content !== undefined && (typeof item.content !== 'string' || item.content.length > 2000 || /[\u0000-\u001f\u007f]/.test(item.content))) throw Error(`Entry ${id}: invalid content`);
     ids.add(id); sources.add(image);
-    return {id,date,image,title:title.trim(),description:description.trim(),targetPages,...(item.occasionDate ? {occasionDate:item.occasionDate} : {}),...(item.createdAt ? {createdAt:item.createdAt} : {})};
+    return {id,date,image,title:title.trim(),description:description.trim(),...(item.content ? {content:item.content.trim()} : {}),targetPages,...(item.occasionDate ? {occasionDate:item.occasionDate} : {}),...(item.createdAt ? {createdAt:item.createdAt} : {})};
   });
   const byId = new Map(items.map(item => [item.id,item]));
   for (const old of previous.items) {
@@ -75,7 +76,7 @@ function imageObject(item) {
 function archivePage(items, number, pages) {
   const canonical = pageUrl(number);
   const gallery = {'@context':'https://schema.org','@type':'ImageGallery',name:'أرشيف الإعلانات',url:canonical,image:items.map(imageObject)};
-  const cards = items.map(item => `      <figure id="${html(item.id)}"><a href="${html(item.image)}"><img src="${html(item.image)}" alt="${html(item.description)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async"></a><figcaption>${html(item.title)}</figcaption></figure>`).join('\n');
+  const cards = items.map(item => `      <figure id="${html(item.id)}"><a href="${html(item.image)}"><img src="${html(item.image)}" alt="${html(item.description)}" width="${item.width}" height="${item.height}" loading="lazy" decoding="async"></a><figcaption>${html(item.title)}${item.content ? `<p>${html(item.content)}</p>` : ''}</figcaption></figure>`).join('\n');
   const navigation = [number > 1 ? `<a href="/periodic-ads/archive/page-${number-1}/">السابق</a>` : '', number < pages ? `<a href="/periodic-ads/archive/page-${number+1}/">التالي</a>` : ''].filter(Boolean).join(' ');
   return `<!doctype html>\n<html lang="ar" dir="rtl">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<meta name="robots" content="index,follow">\n<title>أرشيف الإعلانات | مستشفى الأنهار التخصصي</title>\n<link rel="canonical" href="${canonical}">\n<link rel="stylesheet" href="/ext/fonts/fonts.css?v=1">\n<link rel="stylesheet" href="/ext/periodic-ads.css?v=1">\n<link rel="stylesheet" href="/ext/floating-contact.css?v=1">\n<script type="application/ld+json">${jsonForHtml(gallery)}</script>\n</head>\n<body class="periodic-archive">\n<main class="periodic-ads">\n  <h1>أرشيف الإعلانات</h1>\n  <a href="/offers.html#periodic-ads">العروض والإعلانات</a>\n  <div class="periodic-ads-grid">\n${cards}\n  </div>\n  <nav aria-label="صفحات أرشيف الإعلانات">${navigation}</nav>\n</main>\n<script src="/ext/floating-contact.js?v=1" defer></script>\n</body>\n</html>\n`;
 }
