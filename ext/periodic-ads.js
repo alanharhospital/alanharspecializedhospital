@@ -23,7 +23,9 @@
     link.href = target;
     if (item.width && item.height) { image.width = item.width; image.height = item.height; }
     image.src = target; image.alt = item.description; image.loading = 'lazy'; image.decoding = 'async';
-    caption.textContent = item.title; link.appendChild(image); figure.appendChild(link); figure.appendChild(caption); grid.appendChild(figure);
+    caption.textContent = item.title;
+    if (item.content) { var details = document.createElement('p'); details.textContent = item.content; caption.appendChild(details); }
+    link.appendChild(image); figure.appendChild(link); figure.appendChild(caption); grid.appendChild(figure);
     var object = {'@type':'ImageObject',contentUrl:'https://alanharhospital.com'+item.image,name:item.title,description:item.description};
     if (item.createdAt) object.dateCreated = item.createdAt; else object.datePublished = item.date;
     objects.push(object);

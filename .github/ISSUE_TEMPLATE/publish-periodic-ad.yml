@@ -4,7 +4,7 @@ title: "[نشر إعلان] "
 body:
   - type: markdown
     attributes:
-      value: "هذه التذكرة عامة؛ لا تضع معلومات مرضى أو بيانات خاصة. أبقِ عبارة [نشر إعلان] في بداية عنوان التذكرة، وأرفق صورة واحدة فقط من أحد الحقلين."
+      value: "هذه التذكرة عامة؛ لا تضع معلومات مرضى أو بيانات خاصة. أبقِ عبارة [نشر إعلان] في بداية عنوان التذكرة، وأرفق صورة واحدة فقط. انتظر اكتمال رفعها قبل إرسال التذكرة."
   - type: dropdown
     id: target_pages
     attributes:
@@ -32,13 +32,20 @@ body:
       placeholder: جمعة مباركة
     validations:
       required: true
+  - type: textarea
+    id: post_details
+    attributes:
+      label: تفاصيل المنشور
+      description: اختياري؛ اكتب نص المنشور أو أرفق الصورة هنا. انتظر اكتمال الرفع.
+    validations:
+      required: false
   - type: input
     id: description
     attributes:
       label: وصف الصورة
-      description: صف الصورة بدقة وباختصار.
+      description: اختياري؛ عند تركه فارغًا يُستخدم نص المنشور أو عنوانه كنص بديل. وصف الصورة بدقة أفضل للإتاحة.
     validations:
-      required: true
+      required: false
   - type: input
     id: occasion_date
     attributes:
@@ -49,10 +56,10 @@ body:
     id: image_upload
     attributes:
       label: رفع الصورة
-      description: صورة واحدة JPG أو PNG أو WebP؛ اتركه فارغًا إذا استخدمت حقل الإرفاق البديل.
+      description: صورة واحدة JPG أو PNG أو WebP أو GIF؛ اتركه فارغًا إذا أرفقت الصورة في تفاصيل المنشور أو الحقل البديل. قد يفرض GitHub حدًا أصغر من حد الناشر.
     validations:
       required: false
-      accept: ".jpg,.jpeg,.png,.webp"
+      accept: ".jpg,.jpeg,.png,.webp,.gif"
   - type: textarea
     id: image_fallback
     attributes:

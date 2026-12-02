@@ -212,6 +212,19 @@ function multiset(list) {
   return m;
 }
 
+// Approved 2026 offer correction: adjust only this exact baseline phrase, and
+// only while the complete replacement answer is present on the same page.
+function approvedBaseline(page, baseList, visibleText) {
+  const original = 'وذلك خلال شهر أكتوبر 2026.';
+  const replacement = 'وذلك حتى نهاية عام 2026.';
+  const answer = 'معاينة مجانية، خصم 50% على السونار، خصم 30% على التحاليل، أدوية مجانية يومي الاثنين والخميس، وخصم 40% على الولادة القيصرية والطبيعية، وذلك حتى نهاية عام 2026.';
+  if (page !== 'offers.html' || !visibleText.includes(answer)) return baseList;
+  const old = wordsOf(original), next = wordsOf(replacement), matches=[];
+  for (let i=0;i<=baseList.length-old.length;i++) if(old.every((word,j)=>baseList[i+j]===word)) matches.push(i);
+  if(matches.length!==1) throw Error('تعذر التحقق من موضع التصحيح المعتمد في لقطة الحارس');
+  const result=baseList.slice();result.splice(matches[0],old.length,...next);return result;
+}
+
 function missingWords(baseList, curList) {
   const b = multiset(baseList);
   const c = multiset(curList);
@@ -346,7 +359,8 @@ function main() {
   const lostWords = [];
   for (const page of PAGES) {
     if (!current[page] || !baseSnap.pages[page]) continue;
-    const miss = missingWords(baseSnap.pages[page].wordList || [], wordsOf(current[page].visibleText));
+    const baseWords = approvedBaseline(page, baseSnap.pages[page].wordList || [], current[page].visibleText);
+    const miss = missingWords(baseWords, wordsOf(current[page].visibleText));
     if (miss.length) lostWords.push({ page, miss });
   }
   console.log('── الكلمات المفقودة ' + '─'.repeat(60));
