@@ -1,0 +1,47 @@
+name: CI Guard
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  guard:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: أدوات الصور من مستودعات Ubuntu
+        run: |
+          if ! command -v convert >/dev/null || ! command -v identify >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y imagemagick
+          fi
+      - name: تثبيت أدوات الاختبار دون سكربتات التثبيت
+        run: npm ci --prefix ext --ignore-scripts --no-audit --no-fund
+      - name: حارس المحتوى والتصحيح المعتمد
+        shell: bash
+        run: |
+          set -euo pipefail
+          node ext/tools/content-guard.js | tee /tmp/content-guard.log
+          grep -Eq 'TOTAL/الإجمالي[[:space:]]*\|[[:space:]]*4900[[:space:]]*\|[[:space:]]*2089([[:space:]]|\|)' /tmp/content-guard.log
+          node ext/tools/test-content-guard-correction.js
+      - name: اختبارات البحث
+        shell: bash
+        run: |
+          set -euo pipefail
+          node ext/tools/test-search.js | tee /tmp/search.log
+          grep -F 'النتيجة: 75/75 ناجحة' /tmp/search.log
+      - name: اختبارات الإعلانات
+        run: npm run --prefix ext test:periodic-ads
+      - name: اختبارات مدخلات الناشر والصور
+        run: node ext/tools/test-publisher-input.js
