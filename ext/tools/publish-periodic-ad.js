@@ -5,15 +5,17 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const {execFileSync,spawnSync} = require('child_process');
-const {parse, authorized, AUTO} = require('./publisher-input');
-const {download, convert: imageConvert} = require('./publisher-image');
+const {parse, parseDispatch, authorized, AUTO} = require('./publisher-input');
+const {prepare, convert: imageConvert} = require('./publisher-image');
 const ROOT=path.resolve(__dirname,'../..');
 const repo=process.env.GITHUB_REPOSITORY || '';
 const token=process.env.GITHUB_TOKEN || '';
 const event=process.env.GITHUB_EVENT_PATH ? JSON.parse(fs.readFileSync(process.env.GITHUB_EVENT_PATH,'utf8')) : {};
-const issue=event.issue || {};
+const issue=event.issue || {}, dispatch=process.env.GITHUB_EVENT_NAME==='workflow_dispatch';
+const actor=process.env.GITHUB_ACTOR || event.sender?.login || '';
+const runId=process.env.GITHUB_RUN_ID || '';
 const apiBase=`https://api.github.com/repos/${repo}`;
-if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token || !Number.isSafeInteger(issue.number)) throw Error('Missing GitHub context');
+if (!/^[\w.-]+\/[\w.-]+$/.test(repo) || !token || (dispatch ? !/^\d+$/.test(runId) || !/^[A-Za-z0-9-]+$/.test(actor) : !Number.isSafeInteger(issue.number))) throw Error('Missing GitHub context');
 const headers={Authorization:`Bearer ${token}`,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'hospital-ad-publisher'};
 async function api(route, options={}) {
   const r=await fetch(apiBase+route,{...options,headers:{...headers,...(options.body?{'Content-Type':'application/json'}:{}),...options.headers},signal:AbortSignal.timeout(30000)});
@@ -21,11 +23,21 @@ async function api(route, options={}) {
   return r.status===204 ? null : r.json();
 }
 async function comment(text) {
-  await api(`/issues/${issue.number}/comments`,{method:'POST',body:JSON.stringify({body:text})});
-  if (process.env.PUBLISHER_COMMENT_MARKER) fs.writeFileSync(process.env.PUBLISHER_COMMENT_MARKER,'posted');
+  if (dispatch) {
+    if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,text+'\n\n');
+    else console.log(text);
+  } else {
+    await api(`/issues/${issue.number}/comments`,{method:'POST',body:JSON.stringify({body:text})});
+    if (process.env.PUBLISHER_COMMENT_MARKER) fs.writeFileSync(process.env.PUBLISHER_COMMENT_MARKER,'posted');
+  }
 }
 function run(bin,args,options={}) {return execFileSync(bin,args,{cwd:ROOT,encoding:'utf8',timeout:120000,stdio:['ignore','pipe','pipe'],...options});}
 async function verifyIssue() {
+  if (dispatch) {
+    const perms=await api(`/collaborators/${encodeURIComponent(actor)}/permission`);
+    if (!['admin','maintain','write'].includes(perms.permission)) throw Error('مقدم الطلب لا يمتلك صلاحية كتابة');
+    return;
+  }
   const current=await api(`/issues/${issue.number}`);
   if (current.state!=='open' || current.user.login!==issue.user.login || current.body!==issue.body || current.title!==issue.title) throw Error('تغيرت التذكرة أثناء الفحص؛ أرسل طلبًا جديدًا');
   if (!['OWNER','MEMBER','COLLABORATOR'].includes(current.author_association)) throw Error('مقدم الطلب غير مخوّل');
@@ -40,8 +52,9 @@ function git(args,allowFailure=false) {
   return (result.stdout || '').trim() || true;
 }
 async function createPr(branch,ad) {
-  const body=`طلب نشر آلي من التذكرة #${issue.number}.\n\nنمط النشر: ${ad.mode}\n\nراجع الفحوص والصفحة والصورة قبل الدمج.`;
-  return api('/pulls',{method:'POST',body:JSON.stringify({title:`نشر إعلان #${issue.number}`,head:branch,base:'main',body})});
+  const source=dispatch?`تشغيل Actions رقم ${runId}`:`التذكرة #${issue.number}`;
+  const body=`طلب نشر آلي من ${source}.\n\nنمط النشر: ${ad.mode}\n\nراجع الفحوص والصفحة والصورة قبل الدمج.`;
+  return api('/pulls',{method:'POST',body:JSON.stringify({title:`نشر إعلان ${source}`,head:branch,base:'main',body})});
 }
 async function verifyDeployment(sha, id, image, pages) {
   const deadline=Date.now()+6*60*1000;
@@ -63,18 +76,20 @@ async function verifyDeployment(sha, id, image, pages) {
   return false;
 }
 async function main() {
-  if (!issue.title || !issue.title.startsWith('[نشر إعلان]')) return;
+  if (!dispatch && (!issue.title || !issue.title.startsWith('[نشر إعلان]'))) return;
   let tmp;
   try {
     await verifyIssue();
     const yemen=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Aden',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-    const ad=parse(issue.body,yemen), id=`issue-${issue.number}`;
+    const ad=dispatch?parseDispatch(event.inputs,yemen):parse(issue.body,yemen);
+    const key=dispatch?`run-${runId}`:String(issue.number),id=dispatch?`run-${runId}`:`issue-${issue.number}`;
     const dataPath=path.join(ROOT,'ext/periodic-ads.json');
     const data=JSON.parse(fs.readFileSync(dataPath,'utf8'));
     if(data.items.some(x=>x.id===id)) {await comment('هذا الطلب موجود بالفعل في سجل الإعلانات؛ لم تُنشأ نسخة مكررة. تحقق من حالة النشر وروابطه.');return;}
     tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hospital-publisher-'));
-    const input=path.join(tmp,'image'); await download(ad.imageUrl,input,{token});
-    const image=`/ext/media/periodic-ad-${issue.number}.webp`;
+    const input=path.join(tmp,'image'); const prepared=await prepare(ROOT,ad.source,input,{token});
+    if (prepared.fallback) ad.description='صورة افتراضية لمستشفى الأنهار التخصصي، مرفقة مع منشور: '+ad.title;
+    const image=`/ext/media/periodic-ad-${key}.webp`;
     const output=path.join(ROOT,image.slice(1));
     if(fs.existsSync(output)) throw Error('اسم الصورة موجود مسبقًا؛ لم نستبدله');
     const imageInfo=imageConvert(input,output);
@@ -93,19 +108,20 @@ async function main() {
     git(['config','user.name','github-actions[bot]']);git(['config','user.email','41898282+github-actions[bot]@users.noreply.github.com']);
     const paths=['ext/periodic-ads.json','ext/periodic-ads-data.js','ext/periodic-ads-index.json','image-sitemap.xml','sitemap.xml','offers.html',image.slice(1)];
     if(fs.existsSync(path.join(ROOT,'periodic-ads/archive'))) paths.push('periodic-ads/archive');
-    git(['add','--',...paths]);git(['commit','-m',`Publish periodic advertisement issue ${issue.number}`]);
+    if(prepared.inboxFile){const rel=path.relative(ROOT,prepared.inboxFile);fs.unlinkSync(prepared.inboxFile);if(git(['ls-files','--error-unmatch','--',rel],true))paths.push(rel);}
+    git(['add','-A','--',...paths]);git(['commit','-m',`Publish periodic advertisement ${id}`]);
     const sha=git(['rev-parse','HEAD']);
     if(ad.mode===AUTO && git(['push','origin','HEAD:refs/heads/main'],true)) {
-      await comment(`✅ نجحت الفحوص ودُمج الإعلان في main (${sha.slice(0,7)}). جارٍ التحقق من النشر على Cloudflare.`);
+      await comment(`✅ نجحت الفحوص ودُمج الإعلان في main (${sha.slice(0,7)}). ${prepared.fallback?'استُخدمت صورة المستشفى الافتراضية لعدم إرفاق صورة. ':''}جارٍ التحقق من النشر على Cloudflare.`);
       const live=await verifyDeployment(sha,id,image,ad.targetPages);
       const links=`[العروض](https://alanharhospital.com/offers#periodic-ads)${ad.targetPages.includes('index.html')?' · [الرئيسية](https://alanharhospital.com/#periodic-ads)':''} · [الصورة](https://alanharhospital.com${image}) · [خريطة الصور](https://alanharhospital.com/image-sitemap.xml)`;
       await comment(live?`✅ تم التحقق من نشر بيانات الإعلان والصورة على النطاق العام.\n\n${links}`:`⏳ تم الدمج، لكن تعذر تأكيد اكتمال نشر Cloudflare خلال المهلة؛ تحقق من حالة النشر قبل اعتباره منشورًا.\n\n${links}`);
       return;
     }
-    const branch=`publish-periodic-ad-${issue.number}`;
+    const branch=`publish-periodic-ad-${key}`;
     git(['push','origin',`HEAD:refs/heads/${branch}`]);
     const pr=await createPr(branch,ad);
-    await comment(`✅ نجحت الفحوص. ${ad.mode===AUTO?'تعذر الدفع المباشر؛ استُخدم طلب سحب احتياطي.':'طلب السحب جاهز للمراجعة.'}\n\n[افتح طلب السحب وراجعه](${pr.html_url})\n\nلن يُعد الإعلان منشورًا حتى الدمج والتحقق من Cloudflare.`);
+    await comment(`✅ نجحت الفحوص. ${ad.mode===AUTO?'تعذر الدفع المباشر؛ استُخدم طلب سحب احتياطي.':'طلب السحب جاهز للمراجعة.'} ${prepared.fallback?'استُخدمت صورة المستشفى الافتراضية لعدم إرفاق صورة.':''}\n\n[افتح طلب السحب وراجعه](${pr.html_url})\n\nلن يُعد الإعلان منشورًا حتى الدمج والتحقق من Cloudflare.${dispatch?' تحقق من النشر يدويًا بعد الدمج.':''}`);
   } catch(e) {
     try {await comment(`❌ لم يكتمل طلب النشر: ${String(e.message).replace(/[\r\n]/g,' ').slice(0,300)}. لم يُؤكَّد النشر؛ راجع حالة main وطلبات السحب قبل إعادة المحاولة.`);} catch (_) {console.error('تعذر إرسال تعليق الحالة.');}
     console.error('Publisher failed:',String(e.message).replace(/[\r\n]/g,' ').slice(0,300));process.exitCode=1;

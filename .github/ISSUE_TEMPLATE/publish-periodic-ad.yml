@@ -4,25 +4,21 @@ title: "[نشر إعلان] "
 body:
   - type: markdown
     attributes:
-      value: "هذه التذكرة عامة؛ لا تضع معلومات مرضى أو بيانات خاصة. أبقِ عبارة [نشر إعلان] في بداية عنوان التذكرة، وأرفق صورة واحدة فقط. انتظر اكتمال رفعها قبل إرسال التذكرة."
-  - type: dropdown
+      value: "هذه التذكرة عامة؛ لا تضع معلومات مرضى أو بيانات خاصة. إذا ظهر Failed to upload file من معرض الجوال، افتح [مساعد النشر السريع للجوال](https://alanharhospital.com/offers.html?publish=1) لنسخ كود الصورة محليًا، أو اترك حقل الصورة فارغًا. أبقِ [نشر إعلان] في بداية عنوان التذكرة."
+  - type: textarea
     id: target_pages
     attributes:
       label: صفحة النشر
-      options:
-        - offers.html
-        - offers.html, index.html
-      default: 0
+      description: "اترك القيمة الافتراضية للعروض، أو اكتب: offers.html, index.html للعروض والرئيسية. يمكنك اختيارها في مساعد الجوال."
+      value: offers.html
     validations:
       required: true
-  - type: dropdown
+  - type: textarea
     id: publish_mode
     attributes:
       label: طريقة اعتماد النشر
-      options:
-        - نشر تلقائي مباشر بعد نجاح الفحوصات (Auto-Publish to main)
-        - إنشاء طلب سحب للمراجعة قبل النشر (Create Pull Request)
-      default: 0
+      description: "اترك القيمة للنشر التلقائي، أو اختر طلب المراجعة من مساعد الجوال."
+      value: نشر تلقائي مباشر بعد نجاح الفحوصات (Auto-Publish to main)
     validations:
       required: true
   - type: input
@@ -52,18 +48,11 @@ body:
       label: تاريخ المناسبة
       description: اختياري بصيغة YYYY-MM-DD؛ إذا تركته فارغًا نستخدم تاريخ اليوم في اليمن.
       placeholder: YYYY-MM-DD
-  - type: upload
-    id: image_upload
-    attributes:
-      label: رفع الصورة
-      description: صورة واحدة JPG أو PNG أو WebP أو GIF؛ اتركه فارغًا إذا أرفقت الصورة في تفاصيل المنشور أو الحقل البديل. قد يفرض GitHub حدًا أصغر من حد الناشر.
-    validations:
-      required: false
-      accept: ".jpg,.jpeg,.png,.webp,.gif"
   - type: textarea
-    id: image_fallback
+    id: image
     attributes:
-      label: إرفاق الصورة البديل
-      description: على الجوال ألصق الصورة أو أرفقها هنا إذا لم تستخدم حقل الرفع أعلاه.
+      label: صورة المنشور
+      description: "اختياري: الصق كود الصورة أو رابط HTTPS أو اسم صورة inbox. عند فشل الرفع استخدم [مساعد النشر السريع للجوال](https://alanharhospital.com/offers.html?publish=1)، أو اترك الحقل فارغًا للصورة الافتراضية."
+      placeholder: "الصق data:image/... أو رابط الصورة هنا"
     validations:
       required: false

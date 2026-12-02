@@ -1,0 +1,22 @@
+'use strict';
+const assert=require('assert'),path=require('path'),fs=require('fs'),{spawn}=require('child_process');
+const puppeteer=require('puppeteer-core'),chromium=require('@sparticuz/chromium');
+const root=path.resolve(__dirname,'../..'),port=30000+Math.floor(Math.random()*1500),origin=`http://127.0.0.1:${port}`;
+(async()=>{let browser;const server=spawn(process.execPath,[path.join(__dirname,'preview-server.js'),String(port)],{cwd:root,stdio:['ignore','pipe','pipe']});try{
+ await new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(Error('server timeout')),10000);server.once('exit',()=>reject(Error('server exited')));server.stdout.once('data',()=>{clearTimeout(t);resolve()})});
+ const env={...process.env},lib=process.env.NSS_LIB_DIR||'/tmp/arena-nss/dist/Linux6.1_x86_64_cc_glibc_PTH_64_OPT.OBJ/lib';if(fs.existsSync(lib+'/libnss3.so'))env.LD_LIBRARY_PATH=lib+(env.LD_LIBRARY_PATH?':'+env.LD_LIBRARY_PATH:'');
+ browser=await puppeteer.launch({executablePath:await chromium.executablePath(),args:chromium.args,headless:true,env});
+ const p=await browser.newPage();await p.setViewport({width:390,height:844,isMobile:true,hasTouch:true});let requests=[];
+ await p.evaluateOnNewDocument(()=>{window.open=(url)=>{window.opened=url;return {}};Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async s=>{window.copied=s}}});});
+ await p.setRequestInterception(true);p.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());r.url().startsWith(origin+'/')||/^(data|blob):/.test(r.url())?r.continue():r.abort()});
+ await p.goto(origin+'/offers.html',{waitUntil:'load'});assert.equal(await p.$('#quick-publisher'),null,'normal visitors must not see helper');
+ await p.goto(origin+'/offers.html?publish=1',{waitUntil:'load'});await p.waitForSelector('#quick-publisher');
+ await p.type('#qp-title','إعلان تجريبي');await p.type('#qp-details','تفاصيل تجريبية');await p.select('#qp-pages','offers.html, index.html');await p.select('#qp-mode','إنشاء طلب سحب للمراجعة قبل النشر (Create Pull Request)');
+ requests=[];const input=await p.$('#qp-file');await input.uploadFile(path.join(root,'logo.jpg'));await p.waitForFunction(()=>!document.querySelector('#qp-copy').disabled,{timeout:15000});
+ let state=await p.evaluate(()=>({value:document.querySelector('.qp-code').value,status:document.querySelector('.qp-status').textContent,preview:document.querySelector('#quick-publisher img').src}));assert(state.value.startsWith('data:image/webp;base64,')||state.value.startsWith('data:image/jpeg;base64,'));assert(state.value.length<45000);assert(state.status.includes('الصورة الأصلية'));assert.equal(state.preview,state.value);assert.deepStrictEqual(requests,[],'image processing must not upload or fetch anything');
+ await p.click('#qp-copy');await p.waitForFunction(()=>window.copied);let copied=await p.evaluate(()=>({url:window.opened,value:window.copied}));assert.equal(copied.value,state.value);const u=new URL(copied.url);assert.equal(u.hostname,'github.com');assert.equal(u.searchParams.get('template'),'publish-periodic-ad.yml');assert.equal(u.searchParams.get('ad_title'),'إعلان تجريبي');assert.equal(u.searchParams.get('post_details'),'تفاصيل تجريبية');assert(!copied.url.includes('base64'));assert.equal(u.searchParams.get('target_pages'),'offers.html, index.html');
+ await p.goto(origin+'/offers.html#publish',{waitUntil:'load'});assert(await p.$('#quick-publisher'));
+ const q=await browser.newPage();await q.evaluateOnNewDocument(()=>{const original=HTMLCanvasElement.prototype.toDataURL;HTMLCanvasElement.prototype.toDataURL=function(type,quality){return original.call(this,type==='image/webp'?'image/png':type,quality)};});await q.setRequestInterception(true);q.on('request',r=>r.url().startsWith(origin+'/')||/^(data|blob):/.test(r.url())?r.continue():r.abort());await q.goto(origin+'/offers.html?publish=1',{waitUntil:'load'});await (await q.$('#qp-file')).uploadFile(path.join(root,'logo.jpg'));await q.waitForFunction(()=>!document.querySelector('#qp-copy').disabled,{timeout:15000});assert((await q.$eval('.qp-code',e=>e.value)).startsWith('data:image/jpeg;base64,'),'JPEG fallback');
+ await q.close();await p.close();console.log('✅ مساعد الجوال: مخفي افتراضيًا، معالجة ومعاينة محلية، نسخ وتهيئة التذكرة، واحتياط JPEG دون رفع.');
+ }finally{if(browser)await browser.close();server.kill('SIGTERM')}
+})().catch(e=>{console.error('❌ مساعد الجوال:',e.stack);process.exitCode=1});

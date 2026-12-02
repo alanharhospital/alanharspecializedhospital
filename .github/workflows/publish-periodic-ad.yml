@@ -2,17 +2,45 @@ name: نشر إعلان دوري
 on:
   issues:
     types: [opened]
+  workflow_dispatch:
+    inputs:
+      title:
+        description: عنوان المنشور
+        required: true
+        type: string
+      details:
+        description: تفاصيل المنشور
+        required: false
+        type: string
+      pages:
+        description: صفحات النشر
+        required: true
+        type: choice
+        options:
+          - offers.html
+          - offers.html, index.html
+      mode:
+        description: طريقة النشر
+        required: true
+        type: choice
+        options:
+          - نشر تلقائي مباشر بعد نجاح الفحوصات (Auto-Publish to main)
+          - إنشاء طلب سحب للمراجعة قبل النشر (Create Pull Request)
+      image:
+        description: رابط HTTPS أو كود الصورة أو اسم صورة inbox؛ اختياري
+        required: false
+        type: string
 permissions:
   contents: write
   issues: write
   pull-requests: write
   checks: read
 concurrency:
-  group: periodic-ad-${{ github.event.issue.number }}
+  group: periodic-ad-${{ github.event.issue.number || github.run_id }}
   cancel-in-progress: false
 jobs:
   publish:
-    if: startsWith(github.event.issue.title, '[نشر إعلان]') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association)
+    if: (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') || (github.event_name == 'issues' && startsWith(github.event.issue.title, '[نشر إعلان]') && contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.issue.author_association))
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -38,7 +66,7 @@ jobs:
           PUBLISHER_COMMENT_MARKER: /tmp/periodic-ad-status-commented
         run: node ext/tools/publish-periodic-ad.js
       - name: إبلاغ الفشل قبل إنشاء تعليق
-        if: failure()
+        if: failure() && github.event_name == 'issues'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
