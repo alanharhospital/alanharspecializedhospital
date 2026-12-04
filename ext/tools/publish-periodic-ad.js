@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const {execFileSync,spawnSync} = require('child_process');
-const {parse, parseDispatch, authorized, AUTO} = require('./publisher-input');
+const {parseDispatch, authorized, authorizedReopener, verifyIssueSnapshot, AUTO} = require('./publisher-input');
 const {prepareAndConvert} = require('./publisher-image');
 const ROOT=path.resolve(__dirname,'../..');
 const repo=process.env.GITHUB_REPOSITORY || '';
@@ -32,17 +32,23 @@ async function comment(text) {
   }
 }
 function run(bin,args,options={}) {return execFileSync(bin,args,{cwd:ROOT,encoding:'utf8',timeout:120000,stdio:['ignore','pipe','pipe'],...options});}
-async function verifyIssue() {
+async function verifyIssue(todayYemen) {
   if (dispatch) {
     const perms=await api(`/collaborators/${encodeURIComponent(actor)}/permission`);
     if (!['admin','maintain','write'].includes(perms.permission)) throw Error('مقدم الطلب لا يمتلك صلاحية كتابة');
     return;
   }
   const current=await api(`/issues/${issue.number}`);
-  if (current.state!=='open' || current.user.login!==issue.user.login || current.body!==issue.body || current.title!==issue.title) throw Error('تغيرت التذكرة أثناء الفحص؛ أرسل طلبًا جديدًا');
-  if (!['OWNER','MEMBER','COLLABORATOR'].includes(current.author_association)) throw Error('مقدم الطلب غير مخوّل');
+  const ad=verifyIssueSnapshot(issue,current,todayYemen);
   const perms=await api(`/collaborators/${encodeURIComponent(current.user.login)}/permission`);
   if (!authorized(current.author_association,perms.permission)) throw Error('مقدم الطلب لا يمتلك صلاحية كتابة');
+  if(event.action==='reopened') {
+    const sender=event.sender;
+    if(!sender||!Number.isSafeInteger(sender.id)||sender.id<=0||!/^[-A-Za-z0-9]+$/.test(sender.login||''))throw Error('تعذّر التحقق ممن أعاد فتح التذكرة');
+    const reopener=await api(`/collaborators/${encodeURIComponent(sender.login)}/permission`);
+    if(!authorizedReopener(sender,reopener))throw Error('من أعاد فتح التذكرة لا يمتلك صلاحية كتابة');
+  }
+  return ad;
 }
 function git(args,allowFailure=false) {
   const auth=Buffer.from(`x-access-token:${token}`).toString('base64');
@@ -79,9 +85,9 @@ async function main() {
   if (!dispatch && (!issue.title || !issue.title.startsWith('[نشر إعلان]'))) return;
   let tmp;
   try {
-    await verifyIssue();
     const yemen=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Aden',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-    const ad=dispatch?parseDispatch(event.inputs,yemen):parse(issue.body,yemen);
+    const verified=await verifyIssue(yemen);
+    const ad=dispatch?parseDispatch(event.inputs,yemen):verified;
     const key=dispatch?`run-${runId}`:String(issue.number),id=dispatch?`run-${runId}`:`issue-${issue.number}`;
     const dataPath=path.join(ROOT,'ext/periodic-ads.json');
     const data=JSON.parse(fs.readFileSync(dataPath,'utf8'));
@@ -104,7 +110,7 @@ async function main() {
     if (!tests.includes('75/75 ناجحة')) throw Error('لم تؤكد اختبارات البحث 75/75');
     run('npm',['run','--prefix','ext','test:agent-browser'],{timeout:180000,maxBuffer:5*1024*1024});
     run(process.execPath,['ext/tools/test-publisher-input.js']);
-    await verifyIssue();
+    await verifyIssue(yemen);
     git(['config','user.name','github-actions[bot]']);git(['config','user.email','41898282+github-actions[bot]@users.noreply.github.com']);
     const paths=['ext/periodic-ads.json','ext/periodic-ads-data.js','ext/periodic-ads-index.json','image-sitemap.xml','sitemap.xml','offers.html',image.slice(1)];
     if(fs.existsSync(path.join(ROOT,'periodic-ads/archive'))) paths.push('periodic-ads/archive');

@@ -48,8 +48,10 @@ function build(fields,todayYemen){
  const source=sources[0]||null;
  return {targetPages:selection==='offers.html'?['offers.html']:['offers.html','index.html'],mode,title,description,content,occasionDate,source,useDefault:!!fields.useDefault&&!source,imageFailed,imageUrl:source&&source.kind==='url'?source.value:undefined};
 }
+function normalizeText(value){return typeof value==='string'?value.replace(/\r\n?/g,'\n').trim():'';}
 function parse(body,todayYemen){
  if(typeof body!=='string'||body.length>65536)throw Error('نموذج غير صالح أو طويل جدًا');
+ body=normalizeText(body);
  const sections={},re=/^### ([^\r\n]+)\r?\n([\s\S]*?)(?=^### |$(?![\s\S]))/gm;let m;
  while((m=re.exec(body))){if(!LABELS.includes(m[1])||Object.hasOwn(sections,m[1]))throw Error('حقول النموذج غير معروفة أو مكررة');sections[m[1]]=m[2].trim();}
  for(const label of ['صفحة النشر','طريقة اعتماد النشر','عنوان المنشور'])if(!Object.hasOwn(sections,label))throw Error('حقول النموذج ناقصة');
@@ -61,4 +63,16 @@ function parseDispatch(inputs,todayYemen){
  return build({selection:inputs.pages,mode:inputs.mode,title:inputs.title,details:inputs.details,description:inputs.description,date:inputs.occasion_date,images:[inputs.image]},todayYemen);
 }
 function authorized(association,permission){return ['OWNER','MEMBER','COLLABORATOR'].includes(association)&&['admin','maintain','write'].includes(permission);}
-module.exports={parse,parseDispatch,imageUrl,attachmentField,validDate,authorized,AUTO,REVIEW,MAX_INLINE};
+function authorizedReopener(sender,permission){return !!sender&&Number.isSafeInteger(sender.id)&&sender.id>0&&/^[-A-Za-z0-9]+$/.test(sender.login||'')&&permission?.user?.id===sender.id&&['admin','maintain','write'].includes(permission.permission);}
+function verifyIssueSnapshot(original,current,todayYemen){
+ if(current?.state!=='open')throw Error('التذكرة مغلقة؛ أعد فتحها لتشغيل النشر واتركها مفتوحة حتى انتهاء الفحص');
+ const id=original?.user?.id;
+ if(!Number.isSafeInteger(id)||id<=0||current?.user?.id!==id||!current.user.login)throw Error('هوية صاحب التذكرة غير متطابقة');
+ if(!['OWNER','MEMBER','COLLABORATOR'].includes(original.author_association)||current.author_association!==original.author_association)throw Error('صفة صاحب التذكرة غير مطابقة أو غير مخوّلة');
+ if(normalizeText(original.title)!==normalizeText(current.title))throw Error('تغير عنوان التذكرة أثناء الفحص؛ أعد فتحها بعد مراجعتها');
+ const expected=parse(normalizeText(original.body),todayYemen), actual=parse(normalizeText(current.body),todayYemen);
+ // Compare every semantic publishing field, including the canonicalized image bytes and mode.
+ if(JSON.stringify(expected)!==JSON.stringify(actual))throw Error('تغير محتوى طلب النشر أثناء الفحص؛ أعد فتح التذكرة بعد مراجعتها');
+ return expected;
+}
+module.exports={parse,parseDispatch,imageUrl,attachmentField,validDate,authorized,authorizedReopener,normalizeText,verifyIssueSnapshot,AUTO,REVIEW,MAX_INLINE};
