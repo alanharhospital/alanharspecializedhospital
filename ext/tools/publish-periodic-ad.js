@@ -6,7 +6,7 @@ const os = require('os');
 const path = require('path');
 const {execFileSync,spawnSync} = require('child_process');
 const {parse, parseDispatch, authorized, AUTO} = require('./publisher-input');
-const {prepare, convert: imageConvert} = require('./publisher-image');
+const {prepareAndConvert} = require('./publisher-image');
 const ROOT=path.resolve(__dirname,'../..');
 const repo=process.env.GITHUB_REPOSITORY || '';
 const token=process.env.GITHUB_TOKEN || '';
@@ -87,12 +87,12 @@ async function main() {
     const data=JSON.parse(fs.readFileSync(dataPath,'utf8'));
     if(data.items.some(x=>x.id===id)) {await comment('هذا الطلب موجود بالفعل في سجل الإعلانات؛ لم تُنشأ نسخة مكررة. تحقق من حالة النشر وروابطه.');return;}
     tmp=fs.mkdtempSync(path.join(os.tmpdir(),'hospital-publisher-'));
-    const input=path.join(tmp,'image'); const prepared=await prepare(ROOT,ad.source,input,{token});
-    if (prepared.fallback) ad.description='صورة افتراضية لمستشفى الأنهار التخصصي، مرفقة مع منشور: '+ad.title;
+    const input=path.join(tmp,'image');
     const image=`/ext/media/periodic-ad-${key}.webp`;
     const output=path.join(ROOT,image.slice(1));
     if(fs.existsSync(output)) throw Error('اسم الصورة موجود مسبقًا؛ لم نستبدله');
-    const imageInfo=imageConvert(input,output);
+    const {prepared,imageInfo}=await prepareAndConvert(ROOT,ad.source,input,output,{token,useDefault:ad.useDefault});
+    if (prepared.fallback) ad.description='صورة افتراضية لمستشفى الأنهار التخصصي، مرفقة مع منشور: '+ad.title;
     const createdAt=new Date().toISOString();
     data.items.push({id,date:createdAt.slice(0,10),createdAt,occasionDate:ad.occasionDate,image,title:ad.title,description:ad.description,...(ad.content?{content:ad.content}:{}),imageInfo,targetPages:ad.targetPages});
     fs.writeFileSync(dataPath,JSON.stringify(data,null,2)+'\n');
@@ -112,7 +112,7 @@ async function main() {
     git(['add','-A','--',...paths]);git(['commit','-m',`Publish periodic advertisement ${id}`]);
     const sha=git(['rev-parse','HEAD']);
     if(ad.mode===AUTO && git(['push','origin','HEAD:refs/heads/main'],true)) {
-      await comment(`✅ نجحت الفحوص ودُمج الإعلان في main (${sha.slice(0,7)}). ${prepared.fallback?'استُخدمت صورة المستشفى الافتراضية لعدم إرفاق صورة. ':''}جارٍ التحقق من النشر على Cloudflare.`);
+      await comment(`✅ نجحت الفحوص ودُمج الإعلان في main (${sha.slice(0,7)}). ${prepared.fallback?'استُخدمت صورة المستشفى الافتراضية لأن الصورة لم تُرفق أو تعذر تجهيزها. ':''}جارٍ التحقق من النشر على Cloudflare.`);
       const live=await verifyDeployment(sha,id,image,ad.targetPages);
       const links=`[العروض](https://alanharhospital.com/offers#periodic-ads)${ad.targetPages.includes('index.html')?' · [الرئيسية](https://alanharhospital.com/#periodic-ads)':''} · [الصورة](https://alanharhospital.com${image}) · [خريطة الصور](https://alanharhospital.com/image-sitemap.xml)`;
       await comment(live?`✅ تم التحقق من نشر بيانات الإعلان والصورة على النطاق العام.\n\n${links}`:`⏳ تم الدمج، لكن تعذر تأكيد اكتمال نشر Cloudflare خلال المهلة؛ تحقق من حالة النشر قبل اعتباره منشورًا.\n\n${links}`);
@@ -121,7 +121,7 @@ async function main() {
     const branch=`publish-periodic-ad-${key}`;
     git(['push','origin',`HEAD:refs/heads/${branch}`]);
     const pr=await createPr(branch,ad);
-    await comment(`✅ نجحت الفحوص. ${ad.mode===AUTO?'تعذر الدفع المباشر؛ استُخدم طلب سحب احتياطي.':'طلب السحب جاهز للمراجعة.'} ${prepared.fallback?'استُخدمت صورة المستشفى الافتراضية لعدم إرفاق صورة.':''}\n\n[افتح طلب السحب وراجعه](${pr.html_url})\n\nلن يُعد الإعلان منشورًا حتى الدمج والتحقق من Cloudflare.${dispatch?' تحقق من النشر يدويًا بعد الدمج.':''}`);
+    await comment(`✅ نجحت الفحوص. ${ad.mode===AUTO?'تعذر الدفع المباشر؛ استُخدم طلب سحب احتياطي.':'طلب السحب جاهز للمراجعة.'} ${prepared.fallback?'استُخدمت صورة المستشفى الافتراضية لأن الصورة لم تُرفق أو تعذر تجهيزها.':''}\n\n[افتح طلب السحب وراجعه](${pr.html_url})\n\nلن يُعد الإعلان منشورًا حتى الدمج والتحقق من Cloudflare.${dispatch?' تحقق من النشر يدويًا بعد الدمج.':''}`);
   } catch(e) {
     try {await comment(`❌ لم يكتمل طلب النشر: ${String(e.message).replace(/[\r\n]/g,' ').slice(0,300)}. لم يُؤكَّد النشر؛ راجع حالة main وطلبات السحب قبل إعادة المحاولة.`);} catch (_) {console.error('تعذر إرسال تعليق الحالة.');}
     console.error('Publisher failed:',String(e.message).replace(/[\r\n]/g,' ').slice(0,300));process.exitCode=1;
