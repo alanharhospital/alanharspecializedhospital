@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 const assert=require('assert'),fs=require('fs'),os=require('os'),path=require('path'),{Readable}=require('stream'),{execFileSync}=require('child_process');
-const {parse,parseDispatch,imageUrl,validDate,authorized,AUTO,REVIEW}=require('./publisher-input');
+const {parse,parseDispatch,imageUrl,validDate,authorized,authorizedReopener,verifyIssueSnapshot,AUTO,REVIEW}=require('./publisher-input');
 const image=require('./publisher-image');
 const names=['صفحة النشر','طريقة اعتماد النشر','عنوان المنشور','تفاصيل المنشور','وصف الصورة','تاريخ المناسبة','صورة المنشور'];
 const url='https://github.com/user-attachments/assets/11111111-2222-3333-4444-555555555555';
@@ -18,6 +18,7 @@ const body=fields=>names.map((n,i)=>`### ${n}\n\n${fields[i]}\n`).join('\n');con
  for(const u of ['https://github.com/user-attachments/files/12345/photo.png','https://github.com/user/repo/assets/123/abcdef-a1','https://user-images.githubusercontent.com/123/test.png','https://private-user-images.githubusercontent.com/123/a.png?sig=1','https://objects.githubusercontent.com/123/a.png?X-Amz-Signature=1','https://camo.githubusercontent.com/123/a.png','https://example.com/image.jpg'])assert(imageUrl(u),u);
  for(const u of ['http://example.com/image','https://localhost/a','https://example.com:8443/a','https://github.com@evil.example/a'])assert(!imageUrl(u),u);
  assert(authorized('OWNER','admin'));assert(authorized('MEMBER','write'));assert(!authorized('MEMBER','read'));assert(!validDate('2026-02-30'));assert(validDate('2024-02-29'));
+ assert(authorizedReopener({id:123,login:'owner'},{permission:'write',user:{id:123}}));assert(!authorizedReopener({id:123,login:'owner'},{permission:'read',user:{id:123}}));assert(!authorizedReopener({id:123,login:'owner'},{permission:'admin',user:{id:124}}));assert(!authorizedReopener({id:123,login:'../bad'},{permission:'admin',user:{id:123}}));
  for(const [i,v] of [[0,'index.html'],[1,'approve all'],[2,''],[5,'2026-02-30'],[3,'<b>bad</b>']]){let fields=[...base];fields[i]=v;assert.throws(()=>parse(body(fields),today));}
  x=[...base];x[3]=`![one](${url})`;assert.throws(()=>parse(body(x),today),/صورة واحدة/);x=[...base];x[6]='Uploading photo.png…';assert(parse(body(x),today).imageFailed);
  assert.throws(()=>parse(body(base)+'\n### عنوان المنشور\n\nInjection\n',today));
@@ -38,6 +39,18 @@ const body=fields=>names.map((n,i)=>`### ${n}\n\n${fields[i]}\n`).join('\n');con
   }
   await assert.rejects(image.prepare(tmp,{kind:'inline',mime:'jpeg',value:fs.readFileSync(path.join(tmp,'source-50x30.webp')).toString('base64')},path.join(tmp,'mismatch')),/توقيع/);
   const modernWebp=fs.readFileSync(path.join(tmp,'source-50x30.webp')).toString('base64'),f=[...modernReview];f[6]='data:image/webp;base64,'+modernWebp;fresh=parse(body(f),today);assert.equal(fresh.source.kind,'inline');assert(!fresh.useDefault);
+  const fold=modernWebp.replace(/(.{28})/g,'$1\r\n   '),formatting=[...f];formatting[6]='data:image/webp;base64,  \r\n '+fold;
+  const original={state:'open',title:'[نشر إعلان]',user:{id:123,login:'owner'},author_association:'OWNER',body:body(f)}, current={...original,body:'  \r\n'+body(formatting).replace(/(?<!\r)\n/g,'\r\n')+'  \r\n',title:'  [نشر إعلان]  '};
+  const checked=verifyIssueSnapshot(original,current,today);assert.equal(checked.source.value,modernWebp);
+  const input=path.join(tmp,'snapshot-inline'),out=path.join(tmp,'snapshot-inline.webp');await image.prepare(tmp,checked.source,input);assert(image.convert(input,out).width>0);
+  assert.throws(()=>verifyIssueSnapshot(original,{...current,state:'closed'},today),/مغلقة/);
+  assert.throws(()=>verifyIssueSnapshot(original,{...current,user:{id:124,login:'owner'}},today),/هوية/);
+  assert.throws(()=>verifyIssueSnapshot(original,{...current,author_association:'MEMBER'},today),/صفة/);
+  assert.throws(()=>verifyIssueSnapshot(original,{...current,title:'[نشر إعلان] آخر'},today),/عنوان/);
+  for(const [i,v] of [[0,'offers.html (صفحة العروض فقط - الافتراضي)'],[1,'direct (نشر تلقائي مباشر بعد نجاح الفحوصات - الافتراضي)'],[2,'عنوان مختلف'],[3,'تفاصيل مختلفة']]) {
+   const changed=[...f];changed[i]=v;assert.throws(()=>verifyIssueSnapshot(original,{...current,body:body(changed)},today),/تغير محتوى/);
+  }
+  const changed=[...f];changed[6]='data:image/webp;base64,'+Buffer.from('another image').toString('base64');assert.throws(()=>verifyIssueSnapshot(original,{...current,body:body(changed)},today),/تغير محتوى/);
   let converted=await image.prepareAndConvert(tmp,{kind:'inline',mime:'webp',value:Buffer.from('RIFFxxxxWEBPbroken').toString('base64')},path.join(tmp,'invalid-image'),path.join(tmp,'fallback.webp'));assert(converted.prepared.fallback&&converted.prepared.failed&&converted.imageInfo.width>0);
   converted=await image.prepareAndConvert(tmp,{kind:'url',value:'https://127.0.0.1/image.jpg'},path.join(tmp,'unsafe-image'),path.join(tmp,'unsafe-fallback.webp'));assert(converted.prepared.fallback&&converted.prepared.failed);
   let prepared=await image.prepare(tmp,null,path.join(tmp,'default'));assert(prepared.fallback&&!prepared.inboxFile);assert.equal(image.signature(fs.readFileSync(path.join(tmp,'default'))),'WEBP');
