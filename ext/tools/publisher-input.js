@@ -5,6 +5,10 @@ const AUTO='نشر تلقائي مباشر بعد نجاح الفحوصات (Aut
 const REVIEW='إنشاء طلب سحب للمراجعة قبل النشر (Create Pull Request)';
 const NO_RESPONSE='_No response_';
 const MAX_INLINE=56000;
+const PAGE_OPTIONS={'offers.html (صفحة العروض فقط - الافتراضي)':'offers.html','offers.html, index.html (صفحة العروض والرئيسية معاً)':'offers.html, index.html'};
+const MODE_OPTIONS={'direct (نشر تلقائي مباشر بعد نجاح الفحوصات - الافتراضي)':AUTO,'pr (طلب مراجعة عبر Pull Request)':REVIEW};
+function removeComments(s){return (s||'').replace(/<!--[\s\S]*?-->/g,' ');}
+function uncode(s){return (s||'').replace(/^```(?:text)?\s*\r?\n([\s\S]*?)\r?\n```\s*$/,'$1');}
 function validDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===s;}
 function imageUrl(s){let u;try{u=new URL(s)}catch(_){return false}return u.protocol==='https:'&&!u.username&&!u.password&&!u.port&&!u.hash&&!/^(localhost|.*\.localhost)$/i.test(u.hostname);}
 function attachmentField(value,allowFilename=false){
@@ -26,25 +30,31 @@ function attachmentField(value,allowFilename=false){
  return {text,sources};
 }
 function build(fields,todayYemen){
- const selection=fields.selection,mode=fields.mode,title=(fields.title||'').trim();
+ const selection=PAGE_OPTIONS[fields.selection]||fields.selection,mode=MODE_OPTIONS[fields.mode]||fields.mode,title=(fields.title||'').trim();
  if(!['offers.html','offers.html, index.html'].includes(selection))throw Error('صفحة النشر غير مسموحة');
  if(![AUTO,REVIEW].includes(mode))throw Error('طريقة النشر غير صالحة');
  if(!title||title.length>160||/[\r\n\x00-\x1f\x7f<>]/.test(title))throw Error('عنوان المنشور غير صالح');
- const parts=[attachmentField(fields.details),attachmentField(fields.description),...fields.images.map(x=>attachmentField(x,true))];
+ const failedMarker=fields.images.some(x=>/<!--\s*Failed to upload\b[\s\S]*?-->/i.test(x||''))||/<!--\s*Failed to upload\b[\s\S]*?-->/i.test(fields.details||'');
+ let imageFailed=failedMarker;
+ const clean=x=>removeComments(x);
+ const parts=[attachmentField(clean(fields.details)),attachmentField(clean(fields.description)),...fields.images.map(x=>{try{return attachmentField(clean(x),true)}catch(_){imageFailed=true;return {text:'',sources:[]}}})];
  const sources=parts.flatMap(p=>p.sources);if(sources.length>1)throw Error('أرفق صورة واحدة فقط في تفاصيل المنشور أو حقل الصورة');
+ if(parts.slice(2).some(p=>p.text)){imageFailed=true;for(const p of parts.slice(2))p.text='';}
+ if(imageFailed && sources.length===0)fields.useDefault=true;
  const content=parts[0].text,description=parts[1].text||content.slice(0,500)||title;
  if(content.length>2000||description.length>500)throw Error('تفاصيل المنشور أو وصف الصورة أطول من الحد المسموح');
  if(parts.slice(2).some(p=>p.text))throw Error('حقل الصورة يقبل صورة واحدة أو رابطها أو مسارها فقط');
  const rawDate=fields.date,occasionDate=!rawDate||rawDate===NO_RESPONSE?todayYemen:rawDate;if(!validDate(occasionDate))throw Error('تاريخ المناسبة غير صالح');
  const source=sources[0]||null;
- return {targetPages:selection==='offers.html'?['offers.html']:['offers.html','index.html'],mode,title,description,content,occasionDate,source,imageUrl:source&&source.kind==='url'?source.value:undefined};
+ return {targetPages:selection==='offers.html'?['offers.html']:['offers.html','index.html'],mode,title,description,content,occasionDate,source,useDefault:!!fields.useDefault&&!source,imageFailed,imageUrl:source&&source.kind==='url'?source.value:undefined};
 }
 function parse(body,todayYemen){
  if(typeof body!=='string'||body.length>65536)throw Error('نموذج غير صالح أو طويل جدًا');
  const sections={},re=/^### ([^\r\n]+)\r?\n([\s\S]*?)(?=^### |$(?![\s\S]))/gm;let m;
  while((m=re.exec(body))){if(!LABELS.includes(m[1])||Object.hasOwn(sections,m[1]))throw Error('حقول النموذج غير معروفة أو مكررة');sections[m[1]]=m[2].trim();}
  for(const label of ['صفحة النشر','طريقة اعتماد النشر','عنوان المنشور'])if(!Object.hasOwn(sections,label))throw Error('حقول النموذج ناقصة');
- return build({selection:sections['صفحة النشر'],mode:sections['طريقة اعتماد النشر'],title:sections['عنوان المنشور'],details:sections['تفاصيل المنشور'],description:sections['وصف الصورة'],date:sections['تاريخ المناسبة'],images:[sections['صورة المنشور'],sections['رفع الصورة'],sections['إرفاق الصورة البديل']]},todayYemen);
+ const newForm=Object.hasOwn(MODE_OPTIONS,sections['طريقة اعتماد النشر']);
+ return build({selection:sections['صفحة النشر'],mode:sections['طريقة اعتماد النشر'],title:sections['عنوان المنشور'],details:uncode(sections['تفاصيل المنشور']),description:sections['وصف الصورة'],date:sections['تاريخ المناسبة'],images:[sections['صورة المنشور'],sections['رفع الصورة'],sections['إرفاق الصورة البديل']],useDefault:newForm},todayYemen);
 }
 function parseDispatch(inputs,todayYemen){
  if(!inputs||typeof inputs!=='object')throw Error('مدخلات Actions غير صالحة');

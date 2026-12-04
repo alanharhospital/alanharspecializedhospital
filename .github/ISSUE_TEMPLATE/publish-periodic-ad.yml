@@ -4,21 +4,25 @@ title: "[نشر إعلان] "
 body:
   - type: markdown
     attributes:
-      value: "هذه التذكرة عامة؛ لا تضع معلومات مرضى أو بيانات خاصة. إذا ظهر Failed to upload file من معرض الجوال، افتح [مساعد النشر السريع للجوال](https://alanharhospital.com/offers.html?publish=1) لنسخ كود الصورة محليًا، أو اترك حقل الصورة فارغًا. أبقِ [نشر إعلان] في بداية عنوان التذكرة."
-  - type: textarea
+      value: "هذه التذكرة عامة؛ لا تضع معلومات مرضى أو بيانات خاصة. أبقِ [نشر إعلان] في بداية عنوان التذكرة. أرفق الصورة في حقل الصورة فقط أو الصق كودها."
+  - type: dropdown
     id: target_pages
     attributes:
       label: صفحة النشر
-      description: "اترك القيمة الافتراضية للعروض، أو اكتب: offers.html, index.html للعروض والرئيسية. يمكنك اختيارها في مساعد الجوال."
-      value: offers.html
+      options:
+        - offers.html (صفحة العروض فقط - الافتراضي)
+        - offers.html, index.html (صفحة العروض والرئيسية معاً)
+      default: 0
     validations:
       required: true
-  - type: textarea
+  - type: dropdown
     id: publish_mode
     attributes:
       label: طريقة اعتماد النشر
-      description: "اترك القيمة للنشر التلقائي، أو اختر طلب المراجعة من مساعد الجوال."
-      value: نشر تلقائي مباشر بعد نجاح الفحوصات (Auto-Publish to main)
+      options:
+        - direct (نشر تلقائي مباشر بعد نجاح الفحوصات - الافتراضي)
+        - pr (طلب مراجعة عبر Pull Request)
+      default: 0
     validations:
       required: true
   - type: input
@@ -29,30 +33,18 @@ body:
     validations:
       required: true
   - type: textarea
-    id: post_details
+    id: ad_description
     attributes:
       label: تفاصيل المنشور
-      description: اختياري؛ اكتب نص المنشور أو أرفق الصورة هنا. انتظر اكتمال الرفع.
+      description: اختياري؛ اكتب تفاصيل العرض هنا فقط، وضع الصورة في الحقل التالي.
+      render: text
     validations:
       required: false
-  - type: input
-    id: description
-    attributes:
-      label: وصف الصورة
-      description: اختياري؛ عند تركه فارغًا يُستخدم نص المنشور أو عنوانه كنص بديل. وصف الصورة بدقة أفضل للإتاحة.
-    validations:
-      required: false
-  - type: input
-    id: occasion_date
-    attributes:
-      label: تاريخ المناسبة
-      description: اختياري بصيغة YYYY-MM-DD؛ إذا تركته فارغًا نستخدم تاريخ اليوم في اليمن.
-      placeholder: YYYY-MM-DD
   - type: textarea
-    id: image
+    id: ad_image
     attributes:
       label: صورة المنشور
-      description: "اختياري: الصق كود الصورة أو رابط HTTPS أو اسم صورة inbox. عند فشل الرفع استخدم [مساعد النشر السريع للجوال](https://alanharhospital.com/offers.html?publish=1)، أو اترك الحقل فارغًا للصورة الافتراضية."
-      placeholder: "الصق data:image/... أو رابط الصورة هنا"
+      description: "💡 لتجنب فشل الرفع بسبب ضعف الإنترنت: يمكنك فتح [أداة ضغط الصور للجوال](https://alanharhospital.com/offers.html?publish=1) لضغط صورة واتساب إلى حجم خفيف جداً (أقل من 35 كيلوبايت)، أو الصق كود الصورة في هذا الحقل، أو اتركه فارغاً لاستخدام صورة المستشفى الافتراضية. قد يختلف وقت الرفع بحسب الشبكة."
+      placeholder: "الصق كود الصورة أو رابط HTTPS هنا، أو اختر الصورة المضغوطة"
     validations:
       required: false

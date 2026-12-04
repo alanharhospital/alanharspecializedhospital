@@ -62,8 +62,8 @@ function selectLocal(root,source){
  if(files.length>1)throw Error('يوجد أكثر من صورة في inbox؛ حدد صورة واحدة');
  return files.length?{file:safeLocal(root,'ext/media/inbox/'+files[0]),inbox:true}:null;
 }
-async function prepare(root,source,dest,{token='',lookup,request}={}){
- let local=selectLocal(root,source),fallback=false;
+async function prepare(root,source,dest,{token='',lookup,request,forceDefault=false}={}){
+ let local=forceDefault?null:selectLocal(root,source),fallback=false;
  if(source?.kind==='url')await download(source.value,dest,{token,...(lookup?{lookup}:{}),...(request?{request}:{})});
  else if(source?.kind==='inline'){
   const data=Buffer.from(source.value,'base64'),actual=signature(data),expected={jpeg:'JPEG',png:'PNG',gif:'GIF',webp:'WEBP'}[source.mime];if(actual!==expected)throw Error('نوع الصورة المضمنة لا يطابق توقيعها');fs.writeFileSync(dest,data,{flag:'wx'});
@@ -76,4 +76,16 @@ async function prepare(root,source,dest,{token='',lookup,request}={}){
 function run(bin,args){return execFileSync(bin,args,{encoding:'utf8',timeout:120000,stdio:['ignore','pipe','pipe'],maxBuffer:1024*1024});}
 function info(file){const raw=run('identify',[...LIMITS,'-ping','-format','%m %w %h',file+'[0]']).trim();const m=/^([A-Z0-9]+) (\d+) (\d+)$/.exec(raw);if(!m||Number(m[2])<1||Number(m[3])<1)throw Error('تعذر قراءة أبعاد الصورة');return {format:m[1],width:Number(m[2]),height:Number(m[3])};}
 function convert(src,dst){const source=info(src);if(!['JPEG','PNG','WEBP','GIF','BMP','TIFF','HEIC','AVIF'].includes(source.format))throw Error('تنسيق الصورة غير مدعوم');run('convert',[...LIMITS,src+'[0]','-auto-orient','-resize','1600x1600>','-strip','-quality','88',dst]);const output=info(dst),orientation=output.width===output.height?'square':output.width>output.height?'landscape':'portrait';if(output.format!=='WEBP')throw Error('تعذر تحويل الصورة إلى WebP');return {sourceFormat:source.format,width:output.width,height:output.height,orientation};}
-module.exports={MAX_BYTES,signature,publicIp,resolvePublic,pinnedRequest,download,safeLocal,selectLocal,prepare,convert};
+async function prepareAndConvert(root,source,input,output,{useDefault=false,token='',lookup,request}={}){
+ let prepared;
+ try {
+  prepared=await prepare(root,useDefault?null:source,input,{token,lookup,request,forceDefault:useDefault});
+  return {prepared,imageInfo:convert(input,output)};
+ } catch (e) {
+  if(prepared?.fallback)throw e;
+  fs.rmSync(input,{force:true});fs.rmSync(output,{force:true});
+  prepared=await prepare(root,null,input,{forceDefault:true});
+  return {prepared:{...prepared,failed:true},imageInfo:convert(input,output)};
+ }
+}
+module.exports={MAX_BYTES,signature,publicIp,resolvePublic,pinnedRequest,download,safeLocal,selectLocal,prepare,convert,prepareAndConvert};
