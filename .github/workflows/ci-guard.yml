@@ -44,6 +44,9 @@ jobs:
       - name: اختبارات الإعلانات
         run: npm run --prefix ext test:periodic-ads
       - name: اختبارات مدخلات الناشر والصور
-        run: node ext/tools/test-publisher-input.js
+        run: |
+          node ext/tools/test-publisher-input.js
+          node ext/tools/test-publisher-github.js
+          node ext/tools/test-publisher-flow.js
       - name: اختبار مساعد الجوال
         run: node ext/tools/test-publish-helper.js
