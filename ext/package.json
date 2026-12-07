@@ -4,6 +4,8 @@
   "description": "Test-only headless browser tooling; never loaded by the website.",
   "scripts": {
     "test:agent-browser": "node tools/test-agent-browser.js",
+    "test:publisher-dry-run": "node tools/publisher-dry-run.js",
+    "test:publisher-flow": "node tools/test-publisher-flow.js",
     "build:periodic-ads": "node tools/build-periodic-ads.js",
     "test:periodic-ads": "node tools/test-periodic-ads.js"
   },
