@@ -2,6 +2,10 @@
   "version": 1,
   "items": [
     {
+      "id": "friday-greeting-2026",
+      "image": "/ext/media/friday-greeting-2026.webp"
+    },
+    {
       "id": "independence-day-2026",
       "image": "/ext/media/independence-day-30-nov-2026.webp"
     }

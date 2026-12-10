@@ -7,7 +7,19 @@
       "image": "/ext/media/independence-day-30-nov-2026.webp",
       "title": "30 نوفمبر ذكرى يوم الاستقلال المجيد",
       "description": "تهنئة مستشفى الأنهار التخصصي بمناسبة 30 نوفمبر ذكرى يوم الاستقلال المجيد",
-      "targetPages": ["offers.html"]
+      "targetPages": [
+        "offers.html"
+      ]
+    },
+    {
+      "id": "friday-greeting-2026",
+      "date": "2026-11-26",
+      "image": "/ext/media/friday-greeting-2026.webp",
+      "title": "جمعة مباركة",
+      "description": "تهنئة جمعة مباركة من مستشفى الأنهار التخصصي، تتضمن دعاءً وشعار المستشفى وصورة مئذنة وقبة.",
+      "targetPages": [
+        "offers.html"
+      ]
     }
   ]
 }
