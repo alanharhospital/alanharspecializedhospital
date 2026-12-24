@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           node ext/tools/content-guard.js | tee /tmp/content-guard.log
-          grep -Eq 'TOTAL/الإجمالي[[:space:]]*\|[[:space:]]*4976[[:space:]]*\|[[:space:]]*2089([[:space:]]|\|)' /tmp/content-guard.log
+          grep -Eq 'TOTAL/الإجمالي[[:space:]]*\|[[:space:]]*5112[[:space:]]*\|[[:space:]]*2089([[:space:]]|\|)' /tmp/content-guard.log
           node ext/tools/test-content-guard-correction.js
       - name: اختبارات البحث
         shell: bash
