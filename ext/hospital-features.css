@@ -1,0 +1,14 @@
+/* Home-page hospital service features. */
+.hospital-features { background: #f3f8fb; direction: rtl; }
+.hospital-features-heading { text-align: center; margin-bottom: 1.75rem; color: #0a2a5e; }
+.hospital-features-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+.hospital-feature-card { display: flex; flex-direction: column; min-width: 0; overflow: hidden; background: #fff; border: 1px solid #d7e4ec; border-radius: 16px; box-shadow: 0 8px 24px rgba(10,42,94,.08); }
+.hospital-feature-image { display: flex; justify-content: center; background: #eaf3f8; padding: 1rem; }
+.hospital-feature-image img { display: block; width: 100%; max-width: 390px; height: auto; border-radius: 8px; }
+.hospital-feature-copy { display: flex; flex: 1; flex-direction: column; align-items: flex-start; gap: .75rem; padding: 1.4rem; color: #18334d; }
+.hospital-feature-copy h3 { margin: 0; color: #0a2a5e; line-height: 1.5; }
+.hospital-feature-copy p { margin: 0; line-height: 1.9; }
+.hospital-feature-link { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; margin-top: auto; padding: .65rem 1.1rem; border-radius: 8px; background: #0a2a5e; color: #fff; font-weight: 700; text-decoration: none; }
+.hospital-feature-link:hover { background: #154779; color: #fff; }
+.hospital-features a:focus-visible { outline: 3px solid #00857f; outline-offset: 3px; }
+@media (max-width: 700px) { .hospital-features-grid { grid-template-columns: 1fr; } .hospital-feature-copy { padding: 1.1rem; } }

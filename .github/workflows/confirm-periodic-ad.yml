@@ -1,0 +1,25 @@
+name: تأكيد نشر الإعلان بعد الدمج
+on:
+  pull_request:
+    types: [closed]
+permissions:
+  contents: read
+  issues: write
+  checks: read
+jobs:
+  confirm:
+    if: github.event.pull_request.merged == true && github.event.pull_request.base.ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository && startsWith(github.event.pull_request.head.ref, 'publish-periodic-ad-') && github.event.pull_request.user.login == 'github-actions[bot]'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: التحقق من النشر وإشعار التذكرة
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node ext/tools/confirm-periodic-ad.js
