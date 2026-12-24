@@ -1,0 +1,7 @@
+/* Full, uncropped doctor posters; existing cards without a poster remain unchanged. */
+.doctor-poster { display: block; width: 100%; background: #eaf3f8; }
+.doctor-poster img { display: block; width: 100%; height: auto; }
+.doctor-poster:focus-visible { outline: 3px solid #007a87; outline-offset: -3px; }
+.doctor-poster .doctor-avatar-fallback { min-height: 160px; }
+/* Keep the cards and posters inside narrow phone viewports. */
+.doctors-grid-layout { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }

@@ -16,7 +16,7 @@
 
     <!-- بيانات المشاركة -->
     <meta property="og:type" content="website">
-    <meta property="og:locale" content="ar_AR">
+    <meta property="og:locale" content="ar_YE">
     <meta property="og:site_name" content="مستشفى الأنهار التخصصي">
     <meta property="og:title" content="دليل الأطباء والاستشاريين بالحديدة | مستشفى الأنهار التخصصي">
     <meta property="og:description" content="تعرّف على أطباء واستشاريي مستشفى الأنهار التخصصي بالحديدة، وتخصصاتهم والحالات التي يناظرونها.">
@@ -35,7 +35,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 
     <!-- ملف CSS الرئيسي للموقع -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=10">
 
     <style>
         :root {
@@ -725,7 +725,7 @@
               "@type": "ListItem",
               "position": 1,
               "item": {
-                "@type": "Person",
+                "@type": ["Person", "Physician"],
                 "@id": "https://alanharhospital.com/doctors.html#doctor-1",
                 "name": "د. محمد الخولاني",
                 "jobTitle": "استشاري جراحة الفم والوجه والفكين",
@@ -738,7 +738,7 @@
               "@type": "ListItem",
               "position": 2,
               "item": {
-                "@type": "Person",
+                "@type": ["Person", "Physician"],
                 "@id": "https://alanharhospital.com/doctors.html#doctor-2",
                 "name": "د. جمال العنسي",
                 "jobTitle": "استشاري جراحة المخ والأعصاب والعمود الفقري",
@@ -751,7 +751,7 @@
               "@type": "ListItem",
               "position": 3,
               "item": {
-                "@type": "Person",
+                "@type": ["Person", "Physician"],
                 "@id": "https://alanharhospital.com/doctors.html#doctor-3",
                 "name": "د. لبيب المقطري",
                 "jobTitle": "استشاري جراحة العظام والمفاصل",
@@ -764,7 +764,7 @@
               "@type": "ListItem",
               "position": 4,
               "item": {
-                "@type": "Person",
+                "@type": ["Person", "Physician"],
                 "@id": "https://alanharhospital.com/doctors.html#doctor-4",
                 "name": "د. فؤاد طاهر مشهور",
                 "jobTitle": "استشاري طب الأطفال وحديثي الولادة",
@@ -777,7 +777,7 @@
               "@type": "ListItem",
               "position": 5,
               "item": {
-                "@type": "Person",
+                "@type": ["Person", "Physician"],
                 "@id": "https://alanharhospital.com/doctors.html#doctor-5",
                 "name": "د. منير الوصابي",
                 "jobTitle": "استشاري الجراحة العامة والأوعية الدموية",
@@ -790,7 +790,7 @@
               "@type": "ListItem",
               "position": 6,
               "item": {
-                "@type": "Person",
+                "@type": ["Person", "Physician"],
                 "@id": "https://alanharhospital.com/doctors.html#doctor-6",
                 "name": "د. هيثم الشريف",
                 "jobTitle": "أخصائي الأمراض الباطنية",
@@ -803,7 +803,7 @@
               "@type": "ListItem",
               "position": 7,
               "item": {
-                "@type": "Person",
+                "@type": ["Person", "Physician"],
                 "@id": "https://alanharhospital.com/doctors.html#doctor-7",
                 "name": "د. رشا فارع",
                 "jobTitle": "أخصائية أمراض النساء والولادة",
@@ -816,7 +816,7 @@
               "@type": "ListItem",
               "position": 8,
               "item": {
-                "@type": "Person",
+                "@type": ["Person", "Physician"],
                 "@id": "https://alanharhospital.com/doctors.html#doctor-8",
                 "name": "د. هنادي الخزرجي",
                 "jobTitle": "أخصائية طب الفم والأسنان",
@@ -830,15 +830,44 @@
       ]
     }
     </script>
+<!-- ENH:START clinical-polish -->
+<link rel="stylesheet" href="ext/fonts/fonts.css?v=1">
+<link rel="stylesheet" href="ext/clinical-polish.css?v=4">
+<link rel="stylesheet" href="ext/services-search.css?v=5">
+<!-- ENH:END clinical-polish -->
+<!-- ENH:START fixes-6b -->
+<link rel="stylesheet" href="ext/fixes.css?v=3">
+<!-- ENH:END fixes-6b -->
+<!-- ENH:START 6c-brand -->
+<link rel="stylesheet" href="ext/brand.css?v=3">
+<!-- ENH:END 6c-brand -->
+<!-- ENH:START mobile-contact -->
+<link rel="stylesheet" href="ext/floating-contact.css?v=1">
+<!-- ENH:END mobile-contact -->
+<!-- ENH:START phase2-metadata -->
+<link rel="llms" href="/llms.txt">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/logo.jpg","name":"شعار مستشفى الأنهار التخصصي","description":"شعار مستشفى الأنهار التخصصي"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/doctor1.png","name":"د. محمد الخولاني، استشاري جراحة الفم والوجه والفكين"},{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/ext/media/doctor-jamal-alansi-poster-v1.webp","name":"د. جمال العنسي، استشاري جراحة المخ والأعصاب والعمود الفقري"},{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/ext/media/doctor-labib-almaqtri-poster-v1.webp","name":"د. لبيب المقطري، استشاري جراحة العظام والمفاصل"},{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/ext/media/doctor-fouad-mashhour-poster-v1.webp","name":"د. فؤاد طاهر مشهور، استشاري طب الأطفال وحديثي الولادة"},{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/ext/media/doctor-munir-alwasabi-poster-v1.webp","name":"د. منير الوصابي، استشاري الجراحة العامة والأوعية الدموية"},{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/ext/media/doctor-haitham-alsharif-poster-v1.webp","name":"د. هيثم الشريف، أخصائي الأمراض الباطنية"},{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/ext/media/doctor-rasha-farea-poster-v1.webp","name":"د. رشا فارع، أخصائية أمراض النساء والولادة"},{"@type":"ImageObject","contentUrl":"https://alanharhospital.com/ext/media/doctor-hanadi-alkhazraji-poster-v1.webp","name":"د. هنادي الخزرجي، أخصائية طب الفم والأسنان"}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"MedicalProcedure","@id":"https://alanharhospital.com/#procedure-hernia-repair","name":"إصلاح الفتق"},{"@type":"MedicalProcedure","@id":"https://alanharhospital.com/#procedure-natural-and-cesarean-birth","name":"الولادة الطبيعية والقيصرية"},{"@type":"MedicalProcedure","@id":"https://alanharhospital.com/#procedure-orthodontics","name":"تقويم الأسنان"}]}</script>
+<!-- ENH:END phase2-metadata -->
+<!-- ENH:START phase3-pwa -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a2a5e">
+<script src="ext/pwa-register.js" defer></script>
+<!-- ENH:END phase3-pwa -->
+<link rel="stylesheet" href="ext/doctor-posters.css?v=1">
 </head>
 
 <body id="top">
+<!-- ENH:START fixes-6b-skip -->
+<a class="enh-skip-link" href="#enh-main">تخطي إلى المحتوى</a>
+<!-- ENH:END fixes-6b-skip -->
 
     <!-- 1. الهيدر المنهجي الرسمي للموقع -->
     <header class="site-header">
         <div class="header-container">
             <a href="index.html" class="brand-logo-area">
-                <img src="logo.jpg" alt="شعار مستشفى الأنهار التخصصي" class="brand-logo-img">
+                <img src="logo.jpg" alt="شعار مستشفى الأنهار التخصصي" class="brand-logo-img" decoding="async" srcset="ext/media/logo-480.webp 480w, logo.jpg 920w" sizes="70px" width="48" height="48">
                 <div class="brand-titles">
                     <span class="brand-name-main">مستشفى الأنهار</span>
                     <span class="brand-name-sub">التخصصي</span>
@@ -911,14 +940,14 @@
     </div>
 
     <!-- 4. شبكة الأطباء -->
-    <main class="doctors-section-container">
+    <main class="doctors-section-container" id="enh-main" tabindex="-1">
         <div class="doctors-grid-layout" id="doctorsGrid">
 
             <!-- 1. د. محمد الخولاني -->
             <article id="doctor-1" class="doctor-single-card" data-id="1" data-spec="maxillofacial" data-keys="محمد الخولاني جراحة الفم والوجه والفكين كسور أورام أكياس لثة شفة أرنبية حنك ذقن خزعات">
                 <div class="doctor-card-top">
                     <div class="doctor-img-box">
-                        <img src="doctor1.png" alt="د. محمد الخولاني، استشاري جراحة الفم والوجه والفكين" onerror="if(this.src.indexOf('images/')===-1){this.src='images/doctor1.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
+                        <img src="doctor1.png" alt="د. محمد الخولاني، استشاري جراحة الفم والوجه والفكين" onerror="if(this.src.indexOf('images/')===-1){this.src='images/doctor1.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}" decoding="async" width="468" height="563">
                         <div class="doctor-avatar-fallback" style="display:none;">م.خ</div>
                     </div>
                     <div class="doctor-meta-info">
@@ -945,11 +974,8 @@
 
             <!-- 2. د. جمال العنسي -->
             <article id="doctor-2" class="doctor-single-card" data-id="2" data-spec="neurosurgery" data-keys="جمال العنسي جراحة المخ والأعصاب والعمود الفقري انزلاق غضروفي رقبة ظهر صداع دوخة توازن تنميل خدر">
+                <a class="doctor-poster" href="ext/media/doctor-jamal-alansi-poster-v1.webp" aria-label="عرض صورة د. جمال العنسي كاملة"><img src="ext/media/doctor-jamal-alansi-poster-v1.webp" alt="إعلان د. جمال العنسي" width="1200" height="857" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="doctor-avatar-fallback" style="display:none;">ج.ع</div></a>
                 <div class="doctor-card-top">
-                    <div class="doctor-img-box">
-                        <img src="doctor2.png" alt="د. جمال العنسي، استشاري جراحة المخ والأعصاب والعمود الفقري" onerror="if(this.src.indexOf('images/')===-1){this.src='images/doctor2.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
-                        <div class="doctor-avatar-fallback" style="display:none;">ج.ع</div>
-                    </div>
                     <div class="doctor-meta-info">
                         <h2>د. جمال العنسي</h2>
                         <span class="spec-badge">استشاري جراحة المخ والأعصاب والعمود الفقري</span>
@@ -974,11 +1000,8 @@
 
             <!-- 3. د. لبيب المقطري -->
             <article id="doctor-3" class="doctor-single-card" data-id="3" data-spec="orthopedics" data-keys="لبيب المقطري جراحة العظام والمفاصل كسور فخذ ساق ترقوة خلع أوتار ركبة حوض أطفال خشونة روماتويد نقرس">
+                <a class="doctor-poster" href="ext/media/doctor-labib-almaqtri-poster-v1.webp" aria-label="عرض صورة د. لبيب المقطري كاملة"><img src="ext/media/doctor-labib-almaqtri-poster-v1.webp" alt="إعلان د. لبيب المقطري" width="1200" height="857" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="doctor-avatar-fallback" style="display:none;">ل.م</div></a>
                 <div class="doctor-card-top">
-                    <div class="doctor-img-box">
-                        <img src="doctor3.png" alt="د. لبيب المقطري، استشاري جراحة العظام والمفاصل" onerror="if(this.src.indexOf('images/')===-1){this.src='images/doctor3.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
-                        <div class="doctor-avatar-fallback" style="display:none;">ل.م</div>
-                    </div>
                     <div class="doctor-meta-info">
                         <h2>د. لبيب المقطري</h2>
                         <span class="spec-badge">استشاري جراحة العظام والمفاصل</span>
@@ -1003,11 +1026,8 @@
 
             <!-- 4. د. فؤاد طاهر مشهور -->
             <article id="doctor-4" class="doctor-single-card" data-id="4" data-spec="pediatrics" data-keys="فؤاد طاهر مشهور طب الأطفال وحديثي الولادة تغذية نمو سكري غدد ربو صدر هضمية صرع تبول لاإرادي بورد بوستن">
+                <a class="doctor-poster" href="ext/media/doctor-fouad-mashhour-poster-v1.webp" aria-label="عرض صورة د. فؤاد طاهر مشهور كاملة"><img src="ext/media/doctor-fouad-mashhour-poster-v1.webp" alt="إعلان د. فؤاد طاهر مشهور" width="1200" height="1264" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="doctor-avatar-fallback" style="display:none;">ف.م</div></a>
                 <div class="doctor-card-top">
-                    <div class="doctor-img-box">
-                        <img src="doctor4.png" alt="د. فؤاد طاهر مشهور، استشاري طب الأطفال وحديثي الولادة" loading="lazy" onerror="if(this.src.indexOf('images/')===-1){this.src='images/doctor4.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
-                        <div class="doctor-avatar-fallback" style="display:none;">ف.م</div>
-                    </div>
                     <div class="doctor-meta-info">
                         <h2>د. فؤاد طاهر مشهور</h2>
                         <span class="spec-badge">استشاري طب الأطفال وحديثي الولادة</span>
@@ -1032,11 +1052,8 @@
 
             <!-- 5. د. منير الوصابي -->
             <article id="doctor-5" class="doctor-single-card" data-id="5" data-spec="general-surgery" data-keys="منير الوصابي الجراحة العامة وجراحة الأوعية الدموية درقية مرارة طحال فتق بواسير زائدة قدم سكرية دوالي غسيل كلوي">
+                <a class="doctor-poster" href="ext/media/doctor-munir-alwasabi-poster-v1.webp" aria-label="عرض صورة د. منير الوصابي كاملة"><img src="ext/media/doctor-munir-alwasabi-poster-v1.webp" alt="إعلان د. منير الوصابي" width="1200" height="857" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="doctor-avatar-fallback" style="display:none;">م.و</div></a>
                 <div class="doctor-card-top">
-                    <div class="doctor-img-box">
-                        <img src="doctor5.png" alt="د. منير الوصابي، استشاري الجراحة العامة والأوعية الدموية" loading="lazy" onerror="if(this.src.indexOf('images/')===-1){this.src='images/doctor5.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
-                        <div class="doctor-avatar-fallback" style="display:none;">م.و</div>
-                    </div>
                     <div class="doctor-meta-info">
                         <h2>د. منير الوصابي</h2>
                         <span class="spec-badge">استشاري الجراحة العامة والأوعية الدموية</span>
@@ -1061,11 +1078,8 @@
 
             <!-- 6. د. هيثم الشريف -->
             <article id="doctor-6" class="doctor-single-card" data-id="6" data-spec="internal-medicine" data-keys="هيثم الشريف الأمراض الباطنية سكري ضغط كوليسترول دهون معدة قولون ربو غدة درقية كلى مناعة مفاصل">
+                <a class="doctor-poster" href="ext/media/doctor-haitham-alsharif-poster-v1.webp" aria-label="عرض صورة د. هيثم الشريف كاملة"><img src="ext/media/doctor-haitham-alsharif-poster-v1.webp" alt="إعلان د. هيثم الشريف" width="1200" height="857" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="doctor-avatar-fallback" style="display:none;">هـ.ش</div></a>
                 <div class="doctor-card-top">
-                    <div class="doctor-img-box">
-                        <img src="doctor6.png" alt="د. هيثم الشريف، أخصائي الأمراض الباطنية" loading="lazy" onerror="if(this.src.indexOf('images/')===-1){this.src='images/doctor6.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
-                        <div class="doctor-avatar-fallback" style="display:none;">هـ.ش</div>
-                    </div>
                     <div class="doctor-meta-info">
                         <h2>د. هيثم الشريف</h2>
                         <span class="spec-badge">أخصائي الأمراض الباطنية</span>
@@ -1090,11 +1104,8 @@
 
             <!-- 7. د. رشا فارع -->
             <article id="doctor-7" class="doctor-single-card" data-id="7" data-spec="obgyn" data-keys="رشا فارع أمراض النساء والولادة تأخر إنجاب حمل قيصرية سونار دوبلر ثدي مبايض رحم تجميل مهبل">
+                <a class="doctor-poster" href="ext/media/doctor-rasha-farea-poster-v1.webp" aria-label="عرض صورة د. رشا فارع كاملة"><img src="ext/media/doctor-rasha-farea-poster-v1.webp" alt="إعلان د. رشا فارع" width="1200" height="857" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="doctor-avatar-fallback" style="display:none;">ر.ف</div></a>
                 <div class="doctor-card-top">
-                    <div class="doctor-img-box">
-                        <img src="doctor7.png" alt="د. رشا فارع، أخصائية أمراض النساء والولادة" loading="lazy" onerror="if(this.src.indexOf('images/')===-1){this.src='images/doctor7.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
-                        <div class="doctor-avatar-fallback" style="display:none;">ر.ف</div>
-                    </div>
                     <div class="doctor-meta-info">
                         <h2>د. رشا فارع</h2>
                         <span class="spec-badge">أخصائية أمراض النساء والولادة</span>
@@ -1119,11 +1130,8 @@
 
             <!-- 8. د. هنادي الخزرجي -->
             <article id="doctor-8" class="doctor-single-card" data-id="8" data-spec="dentistry" data-keys="هنادي الخزرجي طب الفم والأسنان تقويم ابتسامة هوليوود فينير حشوات عصب تركيبات زيركون إيماكس لثة قلع أطفال">
+                <a class="doctor-poster" href="ext/media/doctor-hanadi-alkhazraji-poster-v1.webp" aria-label="عرض صورة د. هنادي الخزرجي كاملة"><img src="ext/media/doctor-hanadi-alkhazraji-poster-v1.webp" alt="إعلان د. هنادي الخزرجي" width="1200" height="857" loading="lazy" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"><div class="doctor-avatar-fallback" style="display:none;">هـ.خ</div></a>
                 <div class="doctor-card-top">
-                    <div class="doctor-img-box">
-                        <img src="doctor8.png" alt="د. هنادي الخزرجي، أخصائية طب الفم والأسنان" loading="lazy" onerror="if(this.src.indexOf('images/')===-1){this.src='images/doctor8.png';}else{this.style.display='none';this.nextElementSibling.style.display='flex';}">
-                        <div class="doctor-avatar-fallback" style="display:none;">هـ.خ</div>
-                    </div>
                     <div class="doctor-meta-info">
                         <h2>د. هنادي الخزرجي</h2>
                         <span class="spec-badge">أخصائية طب الفم والأسنان</span>
@@ -1173,7 +1181,7 @@
     <footer class="site-footer">
         <div class="footer-main-area">
             <div class="footer-brand-box">
-                <img src="logo.jpg" alt="شعار مستشفى الأنهار التخصصي" class="footer-logo-img" loading="lazy">
+                <img src="logo.jpg" alt="شعار مستشفى الأنهار التخصصي" class="footer-logo-img" decoding="async" srcset="ext/media/logo-480.webp 480w, logo.jpg 920w" sizes="70px" width="55" height="55">
                 <div class="footer-brand-text">
                     <h3>مستشفى الأنهار التخصصي</h3>
                     <p>صحتكم مسؤوليتنا ❤️</p>
@@ -1182,8 +1190,6 @@
 
             <div class="footer-social-nav">
                 <a href="https://www.facebook.com/profile.php?id=61565589033008" target="_blank" rel="noopener noreferrer">فيسبوك</a>
-                <a href="https://youtube.com" target="_blank" rel="noopener noreferrer">يوتيوب</a>
-                <a href="https://instagram.com" target="_blank" rel="noopener noreferrer">إنستغرام</a>
             </div>
         </div>
 
@@ -1200,7 +1206,12 @@
                 <a href="#top" class="back-to-top-link">العودة للأعلى ↑</a>
             </div>
         </div>
-    </footer>
+            <!-- ENH:START services-guide-link -->
+        <p class="enh-guide-link" style="text-align:center;margin:1rem 0 0;font-size:0.95rem">
+            <a href="services/" style="color:#0a2a5e;font-weight:700;text-decoration:underline">ابحث عن خدمة</a>
+        </p>
+        <!-- ENH:END services-guide-link -->
+</footer>
 
     <!-- قاعدة البيانات البرمجية الشاملة للأطباء -->
     <script>
@@ -1571,6 +1582,17 @@
         }
     </script>
 
-    <script src="script.js"></script>
+    <script src="script.js?v=10"></script>
+<!-- ENH:START medical-disclaimer -->
+<script src="ext/disclaimer/disclaimer.js?v=2" defer></script>
+<!-- ENH:END medical-disclaimer -->
+<!-- ENH:START clinical-enhancements -->
+<script src="ext/data/services-index.js?v=8"></script>
+<script src="ext/services-search.js?v=8" defer></script>
+<script src="ext/clinical-enhancements.js?v=2" defer></script>
+<!-- ENH:END clinical-enhancements -->
+<!-- ENH:START mobile-contact-script -->
+<script src="ext/floating-contact.js?v=1" defer></script>
+<!-- ENH:END mobile-contact-script -->
 </body>
 </html>

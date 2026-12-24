@@ -1,0 +1,50 @@
+name: نشر إعلان أو مناسبة
+description: طلب نشر صورة في موقع المستشفى
+title: "[نشر إعلان] "
+body:
+  - type: markdown
+    attributes:
+      value: "هذه التذكرة عامة؛ لا تضع معلومات مرضى أو بيانات خاصة. أبقِ [نشر إعلان] في بداية العنوان، واترك التذكرة مفتوحة حتى ينتهي الفحص. أرفق الصورة في حقل الصورة فقط أو الصق كودها من أداة الجوال."
+  - type: dropdown
+    id: target_pages
+    attributes:
+      label: صفحة النشر
+      options:
+        - offers.html (صفحة العروض فقط - الافتراضي)
+        - offers.html, index.html (صفحة العروض والرئيسية معاً)
+      default: 0
+    validations:
+      required: true
+  - type: dropdown
+    id: publish_mode
+    attributes:
+      label: طريقة اعتماد النشر
+      options:
+        - direct (نشر تلقائي مباشر بعد نجاح الفحوصات - الافتراضي)
+        - pr (طلب مراجعة عبر Pull Request)
+      default: 0
+    validations:
+      required: true
+  - type: input
+    id: ad_title
+    attributes:
+      label: عنوان المنشور
+      placeholder: جمعة مباركة
+    validations:
+      required: true
+  - type: textarea
+    id: ad_description
+    attributes:
+      label: تفاصيل المنشور
+      description: اختياري؛ اكتب تفاصيل العرض هنا فقط، وضع الصورة في الحقل التالي.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: ad_image
+    attributes:
+      label: صورة المنشور
+      description: "💡 لتجنب فشل الرفع بسبب ضعف الإنترنت: يمكنك فتح [أداة ضغط الصور للجوال](https://alanharhospital.com/offers.html?publish=1) لضغط صورة واتساب إلى حجم خفيف جداً (أقل من 35 كيلوبايت)، أو الصق كود الصورة في هذا الحقل، أو اتركه فارغاً لاستخدام صورة المستشفى الافتراضية. قد يختلف وقت الرفع بحسب الشبكة."
+      placeholder: "الصق كود الصورة أو رابط HTTPS هنا، أو اختر الصورة المضغوطة"
+    validations:
+      required: false
